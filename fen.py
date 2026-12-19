@@ -112,5 +112,9 @@ def load_fen(fen: str) -> GameState:
 
     if gs.halfmove_clock < 0 or gs.fullmove_number < 1:
         raise ValueError("Invalid move counters.")
+    
+    gs.move_counter_log = [
+    (gs.halfmove_clock, gs.fullmove_number)
+]
 
     return gs

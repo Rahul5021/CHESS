@@ -40,6 +40,12 @@ class GameState:
         self.currentCastleRights = CastleRights(True, True, True, True)
         self.castleRightsLog = [CastleRights(self.currentCastleRights.wks, self.currentCastleRights.bks,
                                              self.currentCastleRights.wqs, self.currentCastleRights.bqs)]
+        self.halfmove_clock = 0
+        self.fullmove_number = 1
+
+        self.move_counter_log = [
+            (self.halfmove_clock, self.fullmove_number)
+        ]
 
     """
     Takes a move as a parameter and executes it, this won't work for castling, pawn promotion, en-passant
@@ -91,6 +97,22 @@ class GameState:
                                                  self.currentCastleRights.wqs, self.currentCastleRights.bqs))
         if move.is_piece_capture:
             self.isPieceCapture = True
+            
+        # Update the halfmove clock.
+        if move.piece_moved[1] == "p" or move.piece_captured != "--":
+            self.halfmove_clock = 0
+        else:
+            self.halfmove_clock += 1
+
+        # Increment the fullmove number after Black moves.
+        if move.piece_moved[0] == "b":
+            self.fullmove_number += 1
+
+        # Save the updated counters.
+        self.move_counter_log.append(
+            (self.halfmove_clock, self.fullmove_number)
+)
+
 
     def undo_move(self):
         if len(self.moveLog) != 0:  # make sure there is a move to undo
@@ -129,6 +151,16 @@ class GameState:
             self.checkMate = False
             self.staleMate = False
             self.isPieceCapture = False
+            
+            
+            # Remove the counters for the undone position.
+            self.move_counter_log.pop()
+
+            # Restore the previous position's counters.
+            self.halfmove_clock, self.fullmove_number = (
+                self.move_counter_log[-1]
+            )
+
 
     """
     update the castle the rights given move

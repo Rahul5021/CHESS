@@ -357,6 +357,13 @@ class GameState:
                 c += dc
 
         return False
+    
+    def is_fifty_move_rule(self):
+        return self.halfmove_clock >= 100
+
+
+    def is_seventy_five_move_rule(self):
+        return self.halfmove_clock >= 150
 
 
     """ALL MOVES NOT CONSIDERING CHECKS"""

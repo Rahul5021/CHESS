@@ -82,3 +82,99 @@ def compute_zobrist_hash(gs):
         position_hash ^= EN_PASSANT_KEYS[col]
 
     return position_hash
+
+
+def piece_square_hash(piece, row, col):
+    if piece == "--":
+        return 0
+
+    return PIECE_KEYS[piece][row * 8 + col]
+
+
+def castling_hash(rights):
+    value = 0
+
+    if rights.wks:
+        value ^= CASTLING_KEYS["wks"]
+
+    if rights.wqs:
+        value ^= CASTLING_KEYS["wqs"]
+
+    if rights.bks:
+        value ^= CASTLING_KEYS["bks"]
+
+    if rights.bqs:
+        value ^= CASTLING_KEYS["bqs"]
+
+    return value
+
+
+def en_passant_hash(target):
+    if not target:
+        return 0
+
+    return EN_PASSANT_KEYS[target[1]]
+
+
+
+def update_piece_hash(position_hash, move):
+    colour = move.piece_moved[0]
+
+    # Remove the moving piece from its origin.
+    position_hash ^= piece_square_hash(
+        move.piece_moved,
+        move.start_row,
+        move.start_cols,
+    )
+
+    # Remove captured piece.
+    if move.is_en_passant_move:
+        position_hash ^= piece_square_hash(
+            move.piece_captured,
+            move.start_row,
+            move.end_cols,
+        )
+
+    elif move.piece_captured != "--":
+        position_hash ^= piece_square_hash(
+            move.piece_captured,
+            move.end_row,
+            move.end_cols,
+        )
+
+    # Determine the piece placed at the destination.
+    destination_piece = move.piece_moved
+
+    if move.is_pawn_promotion:
+        destination_piece = (
+            colour + move.promotion_choice
+        )
+
+    position_hash ^= piece_square_hash(
+        destination_piece,
+        move.end_row,
+        move.end_cols,
+    )
+
+    # Update rook position during castling.
+    if move.is_castle_move:
+        row = move.start_row
+        rook = colour + "R"
+
+        if move.end_cols > move.start_cols:
+            rook_start = 7
+            rook_end = 5
+        else:
+            rook_start = 0
+            rook_end = 3
+
+        position_hash ^= piece_square_hash(
+            rook, row, rook_start
+        )
+
+        position_hash ^= piece_square_hash(
+            rook, row, rook_end
+        )
+
+    return position_hash
+

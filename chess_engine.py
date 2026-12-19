@@ -519,9 +519,7 @@ class GameState:
     
     def get_position_key(self):
         # Convert the mutable board into an immutable tuple.
-        board_key = tuple(
-            tuple(row) for row in self.board
-        )
+        board_key = tuple(map(tuple, self.board))
 
         # Preserve all four castling rights.
         castling_key = (

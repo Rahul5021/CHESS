@@ -58,7 +58,9 @@ class GameState:
 
         # pawn promotion
         if move.is_pawn_promotion:
-            self.board[move.end_row][move.end_cols] = move.piece_moved[0] + "Q"
+            self.board[move.end_row][move.end_cols] = (
+                move.piece_moved[0] + move.promotion_choice
+            )
 
         # update enPassantPossible variable
         if move.piece_moved[1] == 'p' and abs(move.start_row - move.end_row) == 2:  # only on 2 square advance
@@ -112,7 +114,7 @@ class GameState:
             # set the current castle rights to the last one in the list
             castle_rights = self.castleRightsLog[-1]
             self.currentCastleRights = CastleRights(castle_rights.wks, castle_rights.bks,
-                                                    castle_rights.wqs, castle_rights.wqs)
+                                                    castle_rights.wqs, castle_rights.bqs)
             # undo castle move
             if move.is_castle_move:
                 if move.end_cols - move.start_cols == 2:  # king side castle move
@@ -247,6 +249,28 @@ class GameState:
                     piece = self.board[row][cols][1]
                     self.moveFunctions[piece](row, cols, moves)  # calls the function based on the piece type
         return moves
+    
+    def add_pawn_move(self, start_sq, end_sq, moves):
+        piece = self.board[start_sq[0]][start_sq[1]]
+
+        is_promotion = (
+            (piece == "wp" and end_sq[0] == 0)
+            or
+            (piece == "bp" and end_sq[0] == 7)
+        )
+
+        if is_promotion:
+            for promotion in ("Q", "R", "B", "N"):
+                moves.append(
+                    Move(
+                        start_sq,
+                        end_sq,
+                        self.board,
+                        promotion_choice=promotion,
+                    )
+                )
+        else:
+            moves.append(Move(start_sq, end_sq, self.board))
 
     '''Get all the pawn moves'''
 
@@ -263,13 +287,13 @@ class GameState:
             king_row, king_col = self.whiteKingLocation
             if self.board[row - 1][cols] == "--":  # 1 square advance
                 if not piece_pinned or pin_direction == (-1, 0):
-                    moves.append(Move((row, cols), (row - 1, cols), self.board))
+                    self.add_pawn_move((row, cols), (row - 1, cols), moves)
                     if row == 6 and self.board[row - 2][cols] == "--":  # 2 squares advance
                         moves.append(Move((row, cols), (row - 2, cols), self.board))
             if cols - 1 >= 0:  # captures to the left
                 if not piece_pinned or pin_direction == (-1, -1):
                     if self.board[row - 1][cols - 1][0] == 'b':  # enemy piece to capture
-                        moves.append(Move((row, cols), (row - 1, cols - 1), self.board))
+                        self.add_pawn_move((row, cols), (row - 1, cols - 1), moves)
                     if (row - 1, cols - 1) == self.enPassantPossible:
                         attacking_piece = blocking_piece = False
                         if king_row == row:
@@ -294,7 +318,7 @@ class GameState:
             if cols + 1 <= 7:  # captures to the right
                 if not piece_pinned or pin_direction == (-1, 1):
                     if self.board[row - 1][cols + 1][0] == 'b':
-                        moves.append(Move((row, cols), (row - 1, cols + 1), self.board))
+                        self.add_pawn_move((row, cols), (row - 1, cols + 1), moves)
                     if (row - 1, cols + 1) == self.enPassantPossible:
                         attacking_piece = blocking_piece = False
                         if king_row == row:
@@ -319,13 +343,13 @@ class GameState:
             king_row, king_col = self.blackKingLocation
             if self.board[row + 1][cols] == "--":  # 1 square advance
                 if not piece_pinned or pin_direction == (1, 0):
-                    moves.append(Move((row, cols), (row + 1, cols), self.board))
+                    self.add_pawn_move((row, cols), (row + 1, cols), moves)
                     if row == 1 and self.board[row + 2][cols] == "--":  # 2 square advance
                         moves.append(Move((row, cols), (row + 2, cols), self.board))
             if cols - 1 >= 0:  # captures to right
                 if not piece_pinned or pin_direction == (1, -1):
                     if self.board[row + 1][cols - 1][0] == 'w':  # enemy piece to capture
-                        moves.append(Move((row, cols), (row + 1, cols - 1), self.board))
+                        self.add_pawn_move((row, cols), (row + 1, cols - 1), moves)
                     if (row + 1, cols - 1) == self.enPassantPossible:
                         attacking_piece = blocking_piece = False
                         if king_row == row:
@@ -349,7 +373,7 @@ class GameState:
             if cols + 1 <= 7:  # captures to the left
                 if not piece_pinned or pin_direction == (1, 1):
                     if self.board[row + 1][cols + 1][0] == 'w':  # enemy piece to capture
-                        moves.append(Move((row, cols), (row + 1, cols + 1), self.board))
+                        self.add_pawn_move((row, cols), (row + 1, cols + 1), moves)
                     if (row + 1, cols + 1) == self.enPassantPossible:
                         attacking_piece = blocking_piece = False
                         if king_row == row:
@@ -621,29 +645,65 @@ class Move:
     files_to_cols = {"a": 0, "b": 1, "c": 2, "d": 3,
                      "e": 4, "f": 5, "g": 6, "h": 7}
     cols_to_files = {v: k for k, v in files_to_cols.items()}
-
-    def __init__(self, start_sq, end_sq, board, is_en_passant_move=False, is_castle_move=False):
+    
+    
+    
+    def __init__(
+        self,
+        start_sq,
+        end_sq,
+        board,
+        is_en_passant_move=False,
+        is_castle_move=False,
+        promotion_choice="Q",
+    ):
         self.start_row = start_sq[0]
         self.start_cols = start_sq[1]
         self.end_row = end_sq[0]
         self.end_cols = end_sq[1]
+
         self.piece_moved = board[self.start_row][self.start_cols]
         self.piece_captured = board[self.end_row][self.end_cols]
-        # pawn promotion
-        self.is_pawn_promotion = False
-        if (self.piece_moved == "wp" and self.end_row == 0) or (self.piece_moved == "bp" and self.end_row == 7):
-            self.is_pawn_promotion = True
-        # en passant
+
+        self.is_pawn_promotion = (
+            (self.piece_moved == "wp" and self.end_row == 0)
+            or
+            (self.piece_moved == "bp" and self.end_row == 7)
+        )
+
+        if self.is_pawn_promotion:
+            if promotion_choice not in ("Q", "R", "B", "N"):
+                raise ValueError("Invalid promotion piece.")
+
+            self.promotion_choice = promotion_choice
+        else:
+            self.promotion_choice = None
+
         self.is_en_passant_move = is_en_passant_move
+
         if is_en_passant_move:
-            self.piece_captured = "wp" if self.piece_moved == "bp" else "bp"
+            self.piece_captured = (
+                "wp" if self.piece_moved == "bp" else "bp"
+            )
+
         self.is_castle_move = is_castle_move
         self.is_piece_capture = self.piece_captured != "--"
-        self.move_id = self.start_row * 1000 + self.start_cols * 100 + self.end_row * 10 + self.end_cols
+
+        self.move_id = (
+            self.start_row * 1000
+            + self.start_cols * 100
+            + self.end_row * 10
+            + self.end_cols
+        )
+
+
 
     def __eq__(self, other):
         if isinstance(other, Move):
-            return self.move_id == other.move_id
+            return (
+                self.move_id == other.move_id
+                and self.promotion_choice == other.promotion_choice
+            )
         return False
 
     def get_chess_notation(self):
@@ -661,11 +721,16 @@ class Move:
 
         end_square = self.get_rank_files(self.end_row, self.end_cols)
         # pawn moves
-        if self.piece_moved[1] == 'p':
+        if self.piece_moved[1] == "p":
             if self.is_piece_capture:
-                return self.cols_to_files[self.start_cols] + "x" + end_square
+                notation = self.cols_to_files[self.start_cols] + "x" + end_square
             else:
-                return end_square
+                notation = end_square
+
+            if self.is_pawn_promotion:
+                notation += "=" + self.promotion_choice
+
+            return notation
 
             # pawn promotion
 
@@ -680,4 +745,4 @@ class Move:
         return move_string + end_square
 
     def __hash__(self):
-        return hash(str(self))
+        return hash((self.move_id, self.promotion_choice))

@@ -116,5 +116,5 @@ def load_fen(fen: str) -> GameState:
     gs.move_counter_log = [
     (gs.halfmove_clock, gs.fullmove_number)
 ]
-
+    gs.initialise_position_history()
     return gs

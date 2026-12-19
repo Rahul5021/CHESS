@@ -46,6 +46,42 @@ class GameState:
         self.move_counter_log = [
             (self.halfmove_clock, self.fullmove_number)
         ]
+        self.initialise_position_history()
+        
+    
+    def record_position(self):
+        key = self.get_position_key()
+
+        self.position_history.append(key)
+
+        self.position_counts[key] = (
+            self.position_counts.get(key, 0) + 1
+        )
+        
+    
+    def remove_last_position(self):
+        key = self.position_history.pop()
+
+        self.position_counts[key] -= 1
+
+        if self.position_counts[key] == 0:
+            del self.position_counts[key]
+
+
+    def get_repetition_count(self):
+        key = self.position_history[-1]
+
+        return self.position_counts.get(key, 0)
+
+
+    def is_threefold_repetition(self):
+        return self.get_repetition_count() >= 3
+
+
+    def is_fivefold_repetition(self):
+        return self.get_repetition_count() >= 5
+
+
 
     """
     Takes a move as a parameter and executes it, this won't work for castling, pawn promotion, en-passant
@@ -111,11 +147,13 @@ class GameState:
         # Save the updated counters.
         self.move_counter_log.append(
             (self.halfmove_clock, self.fullmove_number)
-)
+        )
+        self.record_position()
 
 
     def undo_move(self):
         if len(self.moveLog) != 0:  # make sure there is a move to undo
+            self.remove_last_position()
             move = self.moveLog.pop()
             self.board[move.start_row][move.start_cols] = move.piece_moved
             self.board[move.end_row][move.end_cols] = move.piece_captured
@@ -413,6 +451,12 @@ class GameState:
                 return self.enPassantPossible
 
         return ()
+    
+    def initialise_position_history(self):
+        key = self.get_position_key()
+
+        self.position_history = [key]
+        self.position_counts = {key: 1}
     
     
     

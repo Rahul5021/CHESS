@@ -398,6 +398,47 @@ class GameState:
             self.board[start_row][start_col] = moving_piece
             self.board[start_row][end_col] = captured_piece
             self.board[end_row][end_col] = destination_piece
+            
+    
+
+    def is_insufficient_material(self):
+        minor_pieces = []
+        bishop_colours = set()
+
+        for row in range(8):
+            for col in range(8):
+                piece = self.board[row][col]
+
+                # Ignore empty squares and kings.
+                if piece == "--" or piece[1] == "K":
+                    continue
+
+                piece_type = piece[1]
+
+                # These pieces provide potential mating material.
+                if piece_type in ("p", "R", "Q"):
+                    return False
+
+                minor_pieces.append(piece_type)
+
+                if piece_type == "B":
+                    bishop_colours.add((row + col) % 2)
+
+        # King vs King.
+        if len(minor_pieces) == 0:
+            return True
+
+        # King and Bishop/Knight vs King.
+        if len(minor_pieces) == 1:
+            return True
+
+        # All remaining pieces are bishops on
+        # squares of the same colour.
+        if all(piece == "B" for piece in minor_pieces):
+            return len(bishop_colours) == 1
+
+        return False
+
 
 
     '''Get all the pawn moves'''

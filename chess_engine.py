@@ -161,18 +161,18 @@ class GameState:
     """
 
     def make_move(self, move):
-        # Remove old position metadata.
         position_hash = self.zobrist_hash
+
+        old_position_key = self.position_history[-1]
 
         position_hash ^= castling_hash(
             self.currentCastleRights
         )
 
         position_hash ^= en_passant_hash(
-            self.get_legal_en_passant_target()
+            old_position_key[3]
         )
 
-        # Update affected piece-square values.
         position_hash = update_piece_hash(
             position_hash, move
         )
@@ -237,19 +237,19 @@ class GameState:
             (self.halfmove_clock, self.fullmove_number)
         )
         self.record_position()
-        # Incorporate new position metadata.
+        # Reuse the newly recorded position key.
+        new_position_key = self.position_history[-1]
+
         position_hash ^= castling_hash(
             self.currentCastleRights
         )
 
         position_hash ^= en_passant_hash(
-            self.get_legal_en_passant_target()
+            new_position_key[3]
         )
 
-        # Switch side to move.
         position_hash ^= SIDE_TO_MOVE_KEY
 
-        # Store the updated hash.
         self.zobrist_hash = position_hash
 
         self.zobrist_hash_log.append(

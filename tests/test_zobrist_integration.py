@@ -194,3 +194,79 @@ def test_random_game_and_complete_undo(seed):
 
     assert len(gs.zobrist_hash_log) == 1
     assert gs.get_repetition_count() == 1
+
+
+def test_make_move_calculates_en_passant_once(
+    monkeypatch,
+):
+    gs = GameState()
+
+    move = gs.get_valid_moves()[0]
+
+    original_method = (
+        gs.get_legal_en_passant_target
+    )
+
+    calls = 0
+
+    def counted_method():
+        nonlocal calls
+
+        calls += 1
+
+        return original_method()
+
+    monkeypatch.setattr(
+        gs,
+        "get_legal_en_passant_target",
+        counted_method,
+    )
+
+    gs.make_move(move)
+
+    assert calls == 1
+
+
+def test_cached_en_passant_metadata():
+    gs = load_fen(
+        "7k/8/8/8/3p4/8/4P3/4K3 w - - 0 1"
+    )
+
+    original_hash = gs.zobrist_hash
+
+    # White plays e2-e4, creating legal en passant.
+    move = next(
+        move for move in gs.get_valid_moves()
+        if (move.start_row, move.start_cols) == (6, 4)
+        and (move.end_row, move.end_cols) == (4, 4)
+    )
+
+    gs.make_move(move)
+
+    assert gs.position_history[-1][3] == (5, 4)
+
+    assert_hash_consistency(gs)
+
+    # Black captures en passant.
+    move = next(
+        move for move in gs.get_valid_moves()
+        if move.is_en_passant_move
+    )
+
+    gs.make_move(move)
+
+    assert gs.position_history[-1][3] == ()
+
+    assert_hash_consistency(gs)
+
+    gs.undo_move()
+
+    assert gs.position_history[-1][3] == (5, 4)
+
+    assert_hash_consistency(gs)
+
+    gs.undo_move()
+
+    assert gs.zobrist_hash == original_hash
+
+    assert_hash_consistency(gs)

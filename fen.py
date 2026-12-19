@@ -117,4 +117,6 @@ def load_fen(fen: str) -> GameState:
     (gs.halfmove_clock, gs.fullmove_number)
 ]
     gs.initialise_position_history()
+
+    gs.initialise_zobrist_hash()
     return gs

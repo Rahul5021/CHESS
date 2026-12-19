@@ -3,6 +3,13 @@ This class is responsible for storing all the information about current state of
 It is also responsible for determining the valid moves at the current state.
 It will also keep the move log.
 """
+from zobrist import (
+    compute_zobrist_hash,
+    update_piece_hash,
+    castling_hash,
+    en_passant_hash,
+    SIDE_TO_MOVE_KEY,
+)
 
 
 class GameState:
@@ -47,6 +54,7 @@ class GameState:
             (self.halfmove_clock, self.fullmove_number)
         ]
         self.initialise_position_history()
+        self.initialise_zobrist_hash()
         
     
     def record_position(self):
@@ -57,6 +65,14 @@ class GameState:
         self.position_counts[key] = (
             self.position_counts.get(key, 0) + 1
         )
+        
+    
+    def initialise_zobrist_hash(self):
+        self.zobrist_hash = compute_zobrist_hash(self)
+
+        self.zobrist_hash_log = [
+            self.zobrist_hash
+        ]
         
     
     def remove_last_position(self):
@@ -145,6 +161,21 @@ class GameState:
     """
 
     def make_move(self, move):
+        # Remove old position metadata.
+        position_hash = self.zobrist_hash
+
+        position_hash ^= castling_hash(
+            self.currentCastleRights
+        )
+
+        position_hash ^= en_passant_hash(
+            self.get_legal_en_passant_target()
+        )
+
+        # Update affected piece-square values.
+        position_hash = update_piece_hash(
+            position_hash, move
+        )
         self.board[move.end_row][move.end_cols] = move.piece_moved
         self.board[move.start_row][move.start_cols] = "--"
         self.moveLog.append(move)  # for the undo and click history
@@ -206,6 +237,24 @@ class GameState:
             (self.halfmove_clock, self.fullmove_number)
         )
         self.record_position()
+        # Incorporate new position metadata.
+        position_hash ^= castling_hash(
+            self.currentCastleRights
+        )
+
+        position_hash ^= en_passant_hash(
+            self.get_legal_en_passant_target()
+        )
+
+        # Switch side to move.
+        position_hash ^= SIDE_TO_MOVE_KEY
+
+        # Store the updated hash.
+        self.zobrist_hash = position_hash
+
+        self.zobrist_hash_log.append(
+            self.zobrist_hash
+        )
 
 
     def undo_move(self):
@@ -254,6 +303,11 @@ class GameState:
             # Restore the previous position's counters.
             self.halfmove_clock, self.fullmove_number = (
                 self.move_counter_log[-1]
+            )
+            self.zobrist_hash_log.pop()
+
+            self.zobrist_hash = (
+                self.zobrist_hash_log[-1]
             )
 
 

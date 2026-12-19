@@ -229,14 +229,89 @@ class GameState:
         self.currentCastleRights = temp_castle_rights
         return moves
 
+    
     def square_under_attack(self, row, col):
-        self.whiteToMove = not self.whiteToMove
-        opp_moves = self.get_all_possible_moves()
-        self.whiteToMove = not self.whiteToMove
-        for move in opp_moves:
-            if move.end_row == row and move.end_cols == col:
-                return True
+        enemy = "b" if self.whiteToMove else "w"
+        return self.is_square_attacked(row, col, enemy)
+
+
+    def is_square_attacked(self, row, col, attacker):
+        # 1. Pawn attacks
+        pawn_row = row + (1 if attacker == "w" else -1)
+
+        for dc in (-1, 1):
+            pawn_col = col + dc
+
+            if 0 <= pawn_row < 8 and 0 <= pawn_col < 8:
+                if self.board[pawn_row][pawn_col] == attacker + "p":
+                    return True
+
+        # 2. Knight attacks
+        knight_offsets = (
+            (-2, -1), (-2, 1),
+            (-1, -2), (-1, 2),
+            (1, -2), (1, 2),
+            (2, -1), (2, 1),
+        )
+
+        for dr, dc in knight_offsets:
+            r, c = row + dr, col + dc
+
+            if 0 <= r < 8 and 0 <= c < 8:
+                if self.board[r][c] == attacker + "N":
+                    return True
+
+        # 3. King attacks
+        king_offsets = (
+            (-1, -1), (-1, 0), (-1, 1),
+            (0, -1),           (0, 1),
+            (1, -1),  (1, 0),  (1, 1),
+        )
+
+        for dr, dc in king_offsets:
+            r, c = row + dr, col + dc
+
+            if 0 <= r < 8 and 0 <= c < 8:
+                if self.board[r][c] == attacker + "K":
+                    return True
+
+        # 4. Rook, bishop and queen attacks
+        directions = (
+            (-1, 0), (1, 0),
+            (0, -1), (0, 1),
+            (-1, -1), (-1, 1),
+            (1, -1), (1, 1),
+        )
+
+        for dr, dc in directions:
+            r, c = row + dr, col + dc
+
+            while 0 <= r < 8 and 0 <= c < 8:
+                piece = self.board[r][c]
+
+                if piece != "--":
+                    if piece[0] == attacker:
+                        piece_type = piece[1]
+
+                        if piece_type == "Q":
+                            return True
+
+                        is_diagonal = dr != 0 and dc != 0
+
+                        if is_diagonal and piece_type == "B":
+                            return True
+
+                        if not is_diagonal and piece_type == "R":
+                            return True
+
+                    # Any occupied square blocks the ray.
+                    break
+
+                r += dr
+                c += dc
+
         return False
+
 
     """ALL MOVES NOT CONSIDERING CHECKS"""
 

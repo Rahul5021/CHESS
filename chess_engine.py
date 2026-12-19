@@ -80,6 +80,63 @@ class GameState:
 
     def is_fivefold_repetition(self):
         return self.get_repetition_count() >= 5
+    
+    
+    
+    def get_game_status(self):
+        valid_moves = self.get_valid_moves()
+
+        status = {
+            "game_over": False,
+            "result": "*",
+            "reason": None,
+            "claimable_draws": [],
+        }
+
+        # Checkmate and stalemate take priority.
+        if not valid_moves:
+            status["game_over"] = True
+
+            if self.inCheck:
+                status["result"] = (
+                    "0-1" if self.whiteToMove else "1-0"
+                )
+                status["reason"] = "checkmate"
+            else:
+                status["result"] = "1/2-1/2"
+                status["reason"] = "stalemate"
+
+            return status
+
+        # Automatic draw conditions.
+        if self.is_insufficient_material():
+            status["reason"] = "insufficient_material"
+
+        elif self.is_seventy_five_move_rule():
+            status["reason"] = "seventy_five_move_rule"
+
+        elif self.is_fivefold_repetition():
+            status["reason"] = "fivefold_repetition"
+
+        if status["reason"] is not None:
+            status["game_over"] = True
+            status["result"] = "1/2-1/2"
+
+            return status
+
+        # Claimable draw conditions.
+        if self.is_fifty_move_rule():
+            status["claimable_draws"].append(
+                "fifty_move_rule"
+            )
+
+        if self.is_threefold_repetition():
+            status["claimable_draws"].append(
+                "threefold_repetition"
+            )
+
+        return status
+
 
 
 

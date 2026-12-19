@@ -205,10 +205,24 @@ class GameState:
                             break
                 # get rid of any moves that don't block or check king
                 # go through backwards when you are removing elements from a list
+                
                 for i in range(len(moves) - 1, -1, -1):
-                    if moves[i].piece_moved[1] != 'K':  # move doesn't move king, so it must block or capture
-                        if not (moves[i].end_row, moves[i].end_cols) in valid_squares:  # move doesn't block or capture
-                            moves.remove(moves[i])
+                    move = moves[i]
+
+                    if move.piece_moved[1] == "K":
+                        continue
+
+                    if move.is_en_passant_move:
+                        if not self.is_en_passant_safe(move):
+                            moves.pop(i)
+
+                        continue
+
+                    destination = (move.end_row, move.end_cols)
+
+                    if destination not in valid_squares:
+                        moves.pop(i)
+
             else:  # double check, king has to move
                 self.get_king_moves(king_row, king_col, moves)
         else:  # not in check so all moves are fine
@@ -346,6 +360,45 @@ class GameState:
                 )
         else:
             moves.append(Move(start_sq, end_sq, self.board))
+            
+
+    def is_en_passant_safe(self, move):
+        start_row = move.start_row
+        start_col = move.start_cols
+        end_row = move.end_row
+        end_col = move.end_cols
+
+        moving_piece = self.board[start_row][start_col]
+        captured_piece = self.board[start_row][end_col]
+        destination_piece = self.board[end_row][end_col]
+
+        colour = moving_piece[0]
+        enemy = "b" if colour == "w" else "w"
+
+        king_row, king_col = (
+            self.whiteKingLocation
+            if colour == "w"
+            else self.blackKingLocation
+        )
+
+        # Temporarily simulate the capture.
+        self.board[start_row][start_col] = "--"
+        self.board[start_row][end_col] = "--"
+        self.board[end_row][end_col] = moving_piece
+
+        try:
+            return not self.is_square_attacked(
+                king_row,
+                king_col,
+                enemy,
+            )
+
+        finally:
+            # Restore the original board.
+            self.board[start_row][start_col] = moving_piece
+            self.board[start_row][end_col] = captured_piece
+            self.board[end_row][end_col] = destination_piece
+
 
     '''Get all the pawn moves'''
 
@@ -359,7 +412,6 @@ class GameState:
                 self.pins.remove(self.pins[i])
                 break
         if self.whiteToMove:  # white pawn moves
-            king_row, king_col = self.whiteKingLocation
             if self.board[row - 1][cols] == "--":  # 1 square advance
                 if not piece_pinned or pin_direction == (-1, 0):
                     self.add_pawn_move((row, cols), (row - 1, cols), moves)
@@ -370,52 +422,20 @@ class GameState:
                     if self.board[row - 1][cols - 1][0] == 'b':  # enemy piece to capture
                         self.add_pawn_move((row, cols), (row - 1, cols - 1), moves)
                     if (row - 1, cols - 1) == self.enPassantPossible:
-                        attacking_piece = blocking_piece = False
-                        if king_row == row:
-                            if king_col < cols:
-                                inside_range = range(king_col + 1, cols - 1)
-                                outside_range = range(cols + 1, 8)
-                            else:
-                                inside_range = range(king_col - 1, cols, -1)
-                                outside_range = range(cols - 2, -1, -1)
-                            for i in inside_range:
-                                if self.board[row][i] != "--":
-                                    blocking_piece = True
-                            for i in outside_range:
-                                square = self.board[row][i]
-                                if square[0] == 'b' and (square[1] == 'R' or square[1] == "Q"):
-                                    attacking_piece = True
-                                elif square != "--":
-                                    blocking_piece = True
-                        if not attacking_piece or blocking_piece:
-                            moves.append(Move((row, cols), (row - 1, cols - 1), self.board, is_en_passant_move=True))
+                        move = Move((row, cols), (row - 1, cols - 1), self.board, is_en_passant_move=True)
+                        if self.is_en_passant_safe(move):
+                            moves.append(move)
+                        
 
             if cols + 1 <= 7:  # captures to the right
                 if not piece_pinned or pin_direction == (-1, 1):
                     if self.board[row - 1][cols + 1][0] == 'b':
                         self.add_pawn_move((row, cols), (row - 1, cols + 1), moves)
                     if (row - 1, cols + 1) == self.enPassantPossible:
-                        attacking_piece = blocking_piece = False
-                        if king_row == row:
-                            if king_col < cols:
-                                inside_range = range(king_col + 1, cols)
-                                outside_range = range(cols + 2, 8)
-                            else:
-                                inside_range = range(king_col - 1, cols + 1, -1)
-                                outside_range = range(cols - 1, -1, -1)
-                            for i in inside_range:
-                                if self.board[row][i] != "--":
-                                    blocking_piece = True
-                            for i in outside_range:
-                                square = self.board[row][i]
-                                if square[0] == 'b' and (square[1] == 'R' or square[1] == "Q"):
-                                    attacking_piece = True
-                                elif square != "--":
-                                    blocking_piece = True
-                        if not attacking_piece or blocking_piece:
-                            moves.append(Move((row, cols), (row - 1, cols + 1), self.board, is_en_passant_move=True))
+                        move = Move((row, cols), (row - 1, cols + 1), self.board, is_en_passant_move=True)
+                        if self.is_en_passant_safe(move):
+                            moves.append(move)
         else:  # black pawn moves
-            king_row, king_col = self.blackKingLocation
             if self.board[row + 1][cols] == "--":  # 1 square advance
                 if not piece_pinned or pin_direction == (1, 0):
                     self.add_pawn_move((row, cols), (row + 1, cols), moves)
@@ -426,49 +446,17 @@ class GameState:
                     if self.board[row + 1][cols - 1][0] == 'w':  # enemy piece to capture
                         self.add_pawn_move((row, cols), (row + 1, cols - 1), moves)
                     if (row + 1, cols - 1) == self.enPassantPossible:
-                        attacking_piece = blocking_piece = False
-                        if king_row == row:
-                            if king_col < cols:
-                                inside_range = range(king_col + 1, cols)
-                                outside_range = range(cols + 2, 8)
-                            else:
-                                inside_range = range(king_col - 1, cols + 1, -1)
-                                outside_range = range(cols - 1, -1, -1)
-                            for i in inside_range:
-                                if self.board[row][i] != "--":
-                                    blocking_piece = True
-                            for i in outside_range:
-                                square = self.board[row][i]
-                                if square[0] == 'w' and (square[1] == 'R' or square[1] == "Q"):
-                                    attacking_piece = True
-                                elif square != "--":
-                                    blocking_piece = True
-                        if not attacking_piece or blocking_piece:
-                            moves.append(Move((row, cols), (row + 1, cols - 1), self.board, is_en_passant_move=True))
+                        move = Move((row, cols), (row + 1, cols - 1), self.board, is_en_passant_move=True)
+                        if self.is_en_passant_safe(move):
+                            moves.append(move)
             if cols + 1 <= 7:  # captures to the left
                 if not piece_pinned or pin_direction == (1, 1):
                     if self.board[row + 1][cols + 1][0] == 'w':  # enemy piece to capture
                         self.add_pawn_move((row, cols), (row + 1, cols + 1), moves)
                     if (row + 1, cols + 1) == self.enPassantPossible:
-                        attacking_piece = blocking_piece = False
-                        if king_row == row:
-                            if king_col < cols:
-                                inside_range = range(king_col + 1, cols - 1)
-                                outside_range = range(cols + 1, 8)
-                            else:
-                                inside_range = range(king_col - 1, cols, -1)
-                                outside_range = range(cols - 2, -1, -1)
-                            for i in inside_range:
-                                if self.board[row][i] != "--":
-                                    blocking_piece = True
-                            for i in outside_range:
-                                square = self.board[row][i]
-                                if square[0] == 'w' and (square[1] == 'R' or square[1] == "Q"):
-                                    attacking_piece = True
-                                elif square != "--":
-                                    blocking_piece = True
-                        if not attacking_piece or blocking_piece:
-                            moves.append(Move((row, cols), (row + 1, cols + 1), self.board, is_en_passant_move=True))
+                        move = Move((row, cols), (row + 1, cols + 1), self.board, is_en_passant_move=True)
+                        if self.is_en_passant_safe(move):
+                            moves.append(move)
 
     '''Get all the rook moves'''
 

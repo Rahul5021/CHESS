@@ -364,6 +364,83 @@ class GameState:
 
     def is_seventy_five_move_rule(self):
         return self.halfmove_clock >= 150
+    
+    
+    def get_legal_en_passant_target(self):
+        if not self.enPassantPossible:
+            return ()
+
+        target_row, target_col = self.enPassantPossible
+
+        colour = "w" if self.whiteToMove else "b"
+        enemy = "b" if self.whiteToMove else "w"
+
+        # Determine the capturing pawn's starting row.
+        pawn_row = target_row + (1 if colour == "w" else -1)
+
+        # Validate the target square and captured pawn.
+        if not (0 <= pawn_row < 8 and
+                0 <= target_row < 8 and
+                0 <= target_col < 8):
+            return ()
+
+        if target_row != (2 if colour == "w" else 5):
+            return ()
+
+        if self.board[target_row][target_col] != "--":
+            return ()
+
+        if self.board[pawn_row][target_col] != enemy + "p":
+            return ()
+
+        # Check both possible capturing pawns.
+        for pawn_col in (target_col - 1, target_col + 1):
+
+            if not 0 <= pawn_col < 8:
+                continue
+
+            if self.board[pawn_row][pawn_col] != colour + "p":
+                continue
+
+            move = Move(
+                (pawn_row, pawn_col),
+                (target_row, target_col),
+                self.board,
+                is_en_passant_move=True,
+            )
+
+            if self.is_en_passant_safe(move):
+                return self.enPassantPossible
+
+        return ()
+    
+    
+    
+    def get_position_key(self):
+        # Convert the mutable board into an immutable tuple.
+        board_key = tuple(
+            tuple(row) for row in self.board
+        )
+
+        # Preserve all four castling rights.
+        castling_key = (
+            self.currentCastleRights.wks,
+            self.currentCastleRights.bks,
+            self.currentCastleRights.wqs,
+            self.currentCastleRights.bqs,
+        )
+
+        # Include only legally available en passant targets.
+        en_passant_key = self.get_legal_en_passant_target()
+
+        return (
+            board_key,
+            self.whiteToMove,
+            castling_key,
+            en_passant_key,
+        )
+
+
 
 
     """ALL MOVES NOT CONSIDERING CHECKS"""

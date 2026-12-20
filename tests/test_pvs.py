@@ -313,6 +313,7 @@ def test_pvs_selected_move_is_optimal(name):
         gs.undo_move()
 
 
+
 @pytest.mark.parametrize(
     "wrapper_name",
     ["find_best_move", "find_best_move_pvs"],
@@ -331,8 +332,8 @@ def test_active_engine_uses_pvs(
 
     calls = []
 
-    def mock_pvs(game_state, depth):
-        calls.append((game_state, depth))
+    def mock_pvs(game_state, depth, use_tt=False):
+        calls.append((game_state, depth, use_tt))
 
         return expected_move, 100, {
             "nodes": 123,
@@ -356,6 +357,7 @@ def test_active_engine_uses_pvs(
     assert len(calls) == 1
     assert calls[0][0] is gs
     assert calls[0][1] == chess_ai.DEPTH
+    assert calls[0][2] is True
 
     assert return_queue.get_nowait() == expected_move
 

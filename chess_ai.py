@@ -1,4 +1,14 @@
 import random
+from transposition_table import (
+    Bound,
+    TTEntry,
+    TranspositionTable,
+    move_to_key,
+    build_search_key,
+    score_to_tt,
+    probe_score,
+    classify_bound,
+)
 
 piece_score = {
     "K": 0,
@@ -10,6 +20,7 @@ piece_score = {
 }
 
 CHECKMATE = 100_000
+MATE_THRESHOLD = CHECKMATE - 1000
 STALEMATE = 0
 DEPTH = 3
 MAX_KILLER_MOVES = 20
@@ -141,6 +152,7 @@ def find_best_move(gs, valid_moves, return_queue):
     next_move, score, stats = search_best_move_pvs(
         gs,
         depth=DEPTH,
+        use_tt=True,
     )
 
     move_count = stats["nodes"]
@@ -214,14 +226,34 @@ def move_ordering_score(move):
     return score
 
 
-def order_moves(valid_moves):
-    return sorted(
+
+def order_moves(valid_moves, tt_move=None):
+
+    ordered_moves = sorted(
         valid_moves,
         key=move_ordering_score,
         reverse=True,
     )
+
+    if tt_move is None:
+        return ordered_moves
+
+    for index, move in enumerate(ordered_moves):
+
+        if move_to_key(move) == tt_move:
+
+            ordered_moves.insert(
+                0,
+                ordered_moves.pop(index),
+            )
+
+            break
+
+    return ordered_moves
+
     
     
+
 
 def pvs(
     gs,
@@ -232,6 +264,7 @@ def pvs(
     ply,
     stats,
     use_move_ordering=True,
+    tt=None,
 ):
     stats["nodes"] += 1
 
@@ -245,10 +278,47 @@ def pvs(
 
         return turn_multiplier * score_board(gs)
 
+    original_alpha = alpha
+    original_beta = beta
+
+    tt_key = None
+    tt_move = None
+
+    # Probe the transposition table.
+    if tt is not None:
+
+        tt_key = build_search_key(gs)
+
+        stats["tt_probes"] += 1
+
+        entry = tt.get(tt_key)
+
+        if entry is not None:
+
+            stats["tt_hits"] += 1
+
+            tt_move = entry.best_move
+
+            cached_score = probe_score(
+                entry,
+                depth,
+                alpha,
+                beta,
+                ply,
+                MATE_THRESHOLD,
+            )
+
+            if cached_score is not None:
+
+                stats["tt_cutoffs"] += 1
+
+                return cached_score
+
     best_score = float("-inf")
+    best_move = None
 
     moves = (
-        order_moves(valid_moves)
+        order_moves(valid_moves, tt_move=tt_move)
         if use_move_ordering
         else valid_moves
     )
@@ -262,9 +332,6 @@ def pvs(
 
             if index == 0:
 
-                # Search the first move using
-                # the full alpha-beta window.
-
                 score = -pvs(
                     gs,
                     next_moves,
@@ -274,12 +341,10 @@ def pvs(
                     ply + 1,
                     stats,
                     use_move_ordering,
+                    tt,
                 )
 
             else:
-
-                # Search subsequent moves using
-                # a one-unit null window.
 
                 stats["null_window_searches"] += 1
 
@@ -292,14 +357,14 @@ def pvs(
                     ply + 1,
                     stats,
                     use_move_ordering,
+                    tt,
                 )
-
-                # Re-search if the move may improve
-                # alpha without causing a cutoff.
 
                 if alpha < score < beta:
 
                     stats["researches"] += 1
+
+                    next_moves = gs.get_valid_moves()
 
                     score = -pvs(
                         gs,
@@ -310,31 +375,72 @@ def pvs(
                         ply + 1,
                         stats,
                         use_move_ordering,
+                        tt,
                     )
 
         finally:
             gs.undo_move()
 
-        best_score = max(best_score, score)
+        if score > best_score:
+
+            best_score = score
+            best_move = move
 
         alpha = max(alpha, best_score)
 
         if alpha >= beta:
+
             stats["cutoffs"] += 1
+
             break
 
+    # Store the completed search result.
+    if tt is not None:
+
+        entry = TTEntry(
+            key=tt_key,
+            depth=depth,
+            score=score_to_tt(
+                best_score,
+                ply,
+                MATE_THRESHOLD,
+            ),
+            bound=classify_bound(
+                best_score,
+                original_alpha,
+                original_beta,
+            ),
+            best_move=move_to_key(best_move),
+        )
+
+        if tt.store(entry):
+
+            stats["tt_stores"] += 1
+
     return best_score
+
+
 
 
 def search_best_move_pvs(
     gs,
     depth=DEPTH,
     use_move_ordering=True,
+    use_tt=False,
+    tt=None,
 ):
     if depth < 1:
         raise ValueError(
             "Search depth must be at least 1"
         )
+
+    if use_tt:
+
+        if tt is None:
+            tt = TranspositionTable()
+
+    else:
+        tt = None
 
     valid_moves = gs.get_valid_moves()
 
@@ -343,6 +449,11 @@ def search_best_move_pvs(
         "cutoffs": 0,
         "null_window_searches": 0,
         "researches": 0,
+        "tt_probes": 0,
+        "tt_hits": 0,
+        "tt_cutoffs": 0,
+        "tt_stores": 0,
+        "tt_entries": 0,
     }
 
     result = terminal_score(gs, valid_moves, 0)
@@ -356,8 +467,25 @@ def search_best_move_pvs(
     alpha = float("-inf")
     beta = float("inf")
 
+    tt_key = None
+    tt_move = None
+
+    if tt is not None:
+
+        tt_key = build_search_key(gs)
+
+        stats["tt_probes"] += 1
+
+        entry = tt.get(tt_key)
+
+        if entry is not None:
+
+            stats["tt_hits"] += 1
+
+            tt_move = entry.best_move
+
     moves = (
-        order_moves(valid_moves)
+        order_moves(valid_moves, tt_move=tt_move)
         if use_move_ordering
         else valid_moves
     )
@@ -382,6 +510,7 @@ def search_best_move_pvs(
                         1,
                         stats,
                         use_move_ordering,
+                        tt,
                     )
 
                 else:
@@ -397,11 +526,14 @@ def search_best_move_pvs(
                         1,
                         stats,
                         use_move_ordering,
+                        tt,
                     )
 
                     if alpha < score < beta:
 
                         stats["researches"] += 1
+
+                        next_moves = gs.get_valid_moves()
 
                         score = -pvs(
                             gs,
@@ -412,12 +544,14 @@ def search_best_move_pvs(
                             1,
                             stats,
                             use_move_ordering,
+                            tt,
                         )
 
             finally:
                 gs.undo_move()
 
             if score > best_score:
+
                 best_score = score
                 best_move = move
 
@@ -426,7 +560,28 @@ def search_best_move_pvs(
     finally:
         gs.get_valid_moves()
 
+    if tt is not None:
+
+        entry = TTEntry(
+            key=tt_key,
+            depth=depth,
+            score=score_to_tt(
+                best_score,
+                0,
+                MATE_THRESHOLD,
+            ),
+            bound=Bound.EXACT,
+            best_move=move_to_key(best_move),
+        )
+
+        if tt.store(entry):
+
+            stats["tt_stores"] += 1
+
+        stats["tt_entries"] = len(tt)
+
     return best_move, best_score, stats
+
 
 
 

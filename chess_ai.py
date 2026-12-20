@@ -138,7 +138,7 @@ helper method to make first recursive call
 def find_best_move(gs, valid_moves, return_queue):
     global next_move, move_count
 
-    next_move, score, stats = search_best_move(
+    next_move, score, stats = search_best_move_pvs(
         gs,
         depth=DEPTH,
     )
@@ -220,6 +220,214 @@ def order_moves(valid_moves):
         key=move_ordering_score,
         reverse=True,
     )
+    
+    
+
+def pvs(
+    gs,
+    valid_moves,
+    depth,
+    alpha,
+    beta,
+    ply,
+    stats,
+    use_move_ordering=True,
+):
+    stats["nodes"] += 1
+
+    result = terminal_score(gs, valid_moves, ply)
+
+    if result is not None:
+        return result
+
+    if depth == 0:
+        turn_multiplier = 1 if gs.whiteToMove else -1
+
+        return turn_multiplier * score_board(gs)
+
+    best_score = float("-inf")
+
+    moves = (
+        order_moves(valid_moves)
+        if use_move_ordering
+        else valid_moves
+    )
+
+    for index, move in enumerate(moves):
+
+        gs.make_move(move)
+
+        try:
+            next_moves = gs.get_valid_moves()
+
+            if index == 0:
+
+                # Search the first move using
+                # the full alpha-beta window.
+
+                score = -pvs(
+                    gs,
+                    next_moves,
+                    depth - 1,
+                    -beta,
+                    -alpha,
+                    ply + 1,
+                    stats,
+                    use_move_ordering,
+                )
+
+            else:
+
+                # Search subsequent moves using
+                # a one-unit null window.
+
+                stats["null_window_searches"] += 1
+
+                score = -pvs(
+                    gs,
+                    next_moves,
+                    depth - 1,
+                    -alpha - 1,
+                    -alpha,
+                    ply + 1,
+                    stats,
+                    use_move_ordering,
+                )
+
+                # Re-search if the move may improve
+                # alpha without causing a cutoff.
+
+                if alpha < score < beta:
+
+                    stats["researches"] += 1
+
+                    score = -pvs(
+                        gs,
+                        next_moves,
+                        depth - 1,
+                        -beta,
+                        -alpha,
+                        ply + 1,
+                        stats,
+                        use_move_ordering,
+                    )
+
+        finally:
+            gs.undo_move()
+
+        best_score = max(best_score, score)
+
+        alpha = max(alpha, best_score)
+
+        if alpha >= beta:
+            stats["cutoffs"] += 1
+            break
+
+    return best_score
+
+
+def search_best_move_pvs(
+    gs,
+    depth=DEPTH,
+    use_move_ordering=True,
+):
+    if depth < 1:
+        raise ValueError(
+            "Search depth must be at least 1"
+        )
+
+    valid_moves = gs.get_valid_moves()
+
+    stats = {
+        "nodes": 1,
+        "cutoffs": 0,
+        "null_window_searches": 0,
+        "researches": 0,
+    }
+
+    result = terminal_score(gs, valid_moves, 0)
+
+    if result is not None:
+        return None, result, stats
+
+    best_move = None
+    best_score = float("-inf")
+
+    alpha = float("-inf")
+    beta = float("inf")
+
+    moves = (
+        order_moves(valid_moves)
+        if use_move_ordering
+        else valid_moves
+    )
+
+    try:
+
+        for index, move in enumerate(moves):
+
+            gs.make_move(move)
+
+            try:
+                next_moves = gs.get_valid_moves()
+
+                if index == 0:
+
+                    score = -pvs(
+                        gs,
+                        next_moves,
+                        depth - 1,
+                        -beta,
+                        -alpha,
+                        1,
+                        stats,
+                        use_move_ordering,
+                    )
+
+                else:
+
+                    stats["null_window_searches"] += 1
+
+                    score = -pvs(
+                        gs,
+                        next_moves,
+                        depth - 1,
+                        -alpha - 1,
+                        -alpha,
+                        1,
+                        stats,
+                        use_move_ordering,
+                    )
+
+                    if alpha < score < beta:
+
+                        stats["researches"] += 1
+
+                        score = -pvs(
+                            gs,
+                            next_moves,
+                            depth - 1,
+                            -beta,
+                            -alpha,
+                            1,
+                            stats,
+                            use_move_ordering,
+                        )
+
+            finally:
+                gs.undo_move()
+
+            if score > best_score:
+                best_score = score
+                best_move = move
+
+            alpha = max(alpha, best_score)
+
+    finally:
+        gs.get_valid_moves()
+
+    return best_move, best_score, stats
+
 
 
 

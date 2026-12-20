@@ -1,0 +1,244 @@
+
+=================================================================
+ITERATIVE DEEPENING | DEPTH 3
+=================================================================
+
+Starting position | Depth 3
+------------------------------------------------------------
+Fixed PVS:  d3 | score=100 | 0.3077s | 1,332 nodes
+Iterative:  d3 | score=100 | 0.1139s | 809 nodes
+Speedup: 2.700x
+Node reduction: 39.26%
+TT hits: 47 -> 22
+TT cutoffs: 21 -> 0
+Re-searches: 15 -> 10
+
+White pawn advantage | Depth 3
+------------------------------------------------------------
+Fixed PVS:  e5 | score=110 | 0.0088s | 46 nodes
+Iterative:  e5 | score=110 | 0.0098s | 56 nodes
+Speedup: 0.903x
+Node reduction: -21.74%
+TT hits: 1 -> 6
+TT cutoffs: 0 -> 0
+Re-searches: 1 -> 1
+
+Black pawn advantage | Depth 3
+------------------------------------------------------------
+Fixed PVS:  Kg7 | score=100 | 0.0145s | 94 nodes
+Iterative:  Kg7 | score=100 | 0.0094s | 65 nodes
+Speedup: 1.546x
+Node reduction: 30.85%
+TT hits: 6 -> 6
+TT cutoffs: 1 -> 0
+Re-searches: 5 -> 4
+
+White queen advantage | Depth 3
+------------------------------------------------------------
+Fixed PVS:  Qb7 | score=985 | 0.1243s | 923 nodes
+Iterative:  Qb7 | score=985 | 0.1397s | 1,074 nodes
+Speedup: 0.890x
+Node reduction: -16.36%
+TT hits: 2 -> 35
+TT cutoffs: 0 -> 0
+Re-searches: 1 -> 4
+
+Black queen advantage | Depth 3
+------------------------------------------------------------
+Fixed PVS:  Kg7 | score=985 | 0.1001s | 836 nodes
+Iterative:  Kg7 | score=985 | 0.1187s | 897 nodes
+Speedup: 0.844x
+Node reduction: -7.30%
+TT hits: 6 -> 30
+TT cutoffs: 1 -> 0
+Re-searches: 4 -> 5
+
+Kiwipete | Depth 3
+------------------------------------------------------------
+Fixed PVS:  Bxa6 | score=610 | 0.8202s | 2,391 nodes
+Iterative:  Bxa6 | score=610 | 0.5095s | 2,649 nodes
+Speedup: 1.610x
+Node reduction: -10.79%
+TT hits: 0 -> 51
+TT cutoffs: 0 -> 0
+Re-searches: 0 -> 3
+
+White mate in one | Depth 3
+------------------------------------------------------------
+Fixed PVS:  Qg7 | score=99999 | 0.0457s | 401 nodes
+Iterative:  Qg7 | score=99999 | 0.0513s | 464 nodes
+Speedup: 0.890x
+Node reduction: -15.71%
+TT hits: 0 -> 17
+TT cutoffs: 0 -> 0
+Re-searches: 1 -> 1
+
+Black mate in one | Depth 3
+------------------------------------------------------------
+Fixed PVS:  Qg2 | score=99999 | 0.0747s | 406 nodes
+Iterative:  Qg2 | score=99999 | 0.0811s | 465 nodes
+Speedup: 0.921x
+Node reduction: -14.53%
+TT hits: 2 -> 17
+TT cutoffs: 0 -> 0
+Re-searches: 4 -> 2
+
+White material capture | Depth 3
+------------------------------------------------------------
+Fixed PVS:  Rxd5 | score=580 | 0.0199s | 169 nodes
+Iterative:  Rxd5 | score=580 | 0.0340s | 177 nodes
+Speedup: 0.584x
+Node reduction: -4.73%
+TT hits: 1 -> 14
+TT cutoffs: 0 -> 0
+Re-searches: 3 -> 2
+
+Black material capture | Depth 3
+------------------------------------------------------------
+Fixed PVS:  Rxd4 | score=580 | 0.0171s | 94 nodes
+Iterative:  Rxd4 | score=580 | 0.0306s | 134 nodes
+Speedup: 0.559x
+Node reduction: -42.55%
+TT hits: 0 -> 14
+TT cutoffs: 0 -> 0
+Re-searches: 2 -> 2
+
+=================================================================
+AGGREGATE RESULTS | DEPTH 3
+=================================================================
+Fixed PVS time: 1.5330s
+Iterative time: 1.0980s
+Overall speedup: 1.396x
+Fixed PVS nodes: 6,692
+Iterative nodes: 6,790
+Node reduction: -1.46%
+researches: 36 -> 34
+tt_probes: 601 -> 674
+tt_hits: 65 -> 212
+tt_cutoffs: 23 -> 0
+Faster positions: 3/10
+Fewer-node positions: 2/10
+Identical best moves: 10/10
+Score equivalence: 10/10
+
+=================================================================
+ITERATIVE DEEPENING | DEPTH 4
+=================================================================
+
+Starting position | Depth 4
+------------------------------------------------------------
+Fixed PVS:  c3 | score=-60 | 2.4949s | 9,107 nodes
+Iterative:  c3 | score=-60 | 1.5938s | 8,224 nodes
+Speedup: 1.565x
+Node reduction: 9.70%
+TT hits: 183 -> 135
+TT cutoffs: 125 -> 37
+Re-searches: 27 -> 15
+
+White pawn advantage | Depth 4
+------------------------------------------------------------
+Fixed PVS:  e5 | score=100 | 0.0208s | 94 nodes
+Iterative:  e5 | score=100 | 0.0210s | 135 nodes
+Speedup: 0.989x
+Node reduction: -43.62%
+TT hits: 5 -> 17
+TT cutoffs: 3 -> 0
+Re-searches: 1 -> 2
+
+Black pawn advantage | Depth 4
+------------------------------------------------------------
+Fixed PVS:  Kg7 | score=90 | 0.0564s | 252 nodes
+Iterative:  Kg7 | score=90 | 0.0263s | 159 nodes
+Speedup: 2.146x
+Node reduction: 36.90%
+TT hits: 34 -> 17
+TT cutoffs: 21 -> 0
+Re-searches: 8 -> 6
+
+White queen advantage | Depth 4
+------------------------------------------------------------
+Fixed PVS:  Qe7 | score=940 | 0.3169s | 1,640 nodes
+Iterative:  Qe7 | score=940 | 0.5072s | 2,733 nodes
+Speedup: 0.625x
+Node reduction: -66.65%
+TT hits: 29 -> 138
+TT cutoffs: 24 -> 39
+Re-searches: 3 -> 6
+
+Black queen advantage | Depth 4
+------------------------------------------------------------
+Fixed PVS:  Kg7 | score=935 | 0.2825s | 1,578 nodes
+Iterative:  Kg7 | score=935 | 0.4689s | 2,444 nodes
+Speedup: 0.603x
+Node reduction: -54.88%
+TT hits: 15 -> 88
+TT cutoffs: 6 -> 0
+Re-searches: 3 -> 6
+
+Kiwipete | Depth 4
+------------------------------------------------------------
+Fixed PVS:  Bxa6 | score=140 | 1.8564s | 6,248 nodes
+Iterative:  Bxa6 | score=140 | 2.7531s | 8,862 nodes
+Speedup: 0.674x
+Node reduction: -41.84%
+TT hits: 3 -> 186
+TT cutoffs: 0 -> 0
+Re-searches: 4 -> 7
+
+White mate in one | Depth 4
+------------------------------------------------------------
+Fixed PVS:  Qg7 | score=99999 | 0.1762s | 751 nodes
+Iterative:  Qg7 | score=99999 | 0.2483s | 1,214 nodes
+Speedup: 0.710x
+Node reduction: -61.65%
+TT hits: 0 -> 46
+TT cutoffs: 0 -> 0
+Re-searches: 1 -> 1
+
+Black mate in one | Depth 4
+------------------------------------------------------------
+Fixed PVS:  Qg2 | score=99999 | 0.1631s | 764 nodes
+Iterative:  Qg2 | score=99999 | 0.2335s | 1,215 nodes
+Speedup: 0.699x
+Node reduction: -59.03%
+TT hits: 4 -> 46
+TT cutoffs: 0 -> 0
+Re-searches: 4 -> 2
+
+White material capture | Depth 4
+------------------------------------------------------------
+Fixed PVS:  Rxd5 | score=530 | 0.0813s | 438 nodes
+Iterative:  Rxd5 | score=530 | 0.1120s | 532 nodes
+Speedup: 0.726x
+Node reduction: -21.46%
+TT hits: 22 -> 43
+TT cutoffs: 8 -> 0
+Re-searches: 7 -> 5
+
+Black material capture | Depth 4
+------------------------------------------------------------
+Fixed PVS:  Rxd4 | score=530 | 0.0290s | 142 nodes
+Iterative:  Rxd4 | score=530 | 0.0603s | 294 nodes
+Speedup: 0.481x
+Node reduction: -107.04%
+TT hits: 1 -> 43
+TT cutoffs: 0 -> 0
+Re-searches: 1 -> 4
+
+=================================================================
+AGGREGATE RESULTS | DEPTH 4
+=================================================================
+Fixed PVS time: 5.4777s
+Iterative time: 6.0246s
+Overall speedup: 0.909x
+Fixed PVS nodes: 21,014
+Iterative nodes: 25,812
+Node reduction: -22.83%
+researches: 59 -> 54
+tt_probes: 6,605 -> 6,892
+tt_hits: 296 -> 759
+tt_cutoffs: 187 -> 76
+Faster positions: 2/10
+Fewer-node positions: 2/10
+Identical best moves: 10/10
+Score equivalence: 10/10

@@ -10,6 +10,9 @@ from transposition_table import (
     classify_bound,
 )
 
+from time import perf_counter
+from math import isfinite
+
 piece_score = {
     "K": 0,
     "Q": 900,
@@ -252,6 +255,21 @@ def order_moves(valid_moves, tt_move=None):
     return ordered_moves
 
     
+
+class SearchTimeout(Exception):
+    """Raised when the search deadline is reached."""
+    pass
+
+
+def check_search_timeout(deadline):
+
+    if deadline is not None:
+
+        if perf_counter() >= deadline:
+
+            raise SearchTimeout(
+                "Search time limit reached"
+            )
     
 
 
@@ -265,7 +283,9 @@ def pvs(
     stats,
     use_move_ordering=True,
     tt=None,
+    deadline=None,
 ):
+    check_search_timeout(deadline)
     stats["nodes"] += 1
 
     result = terminal_score(gs, valid_moves, ply)
@@ -342,6 +362,7 @@ def pvs(
                     stats,
                     use_move_ordering,
                     tt,
+                    deadline,
                 )
 
             else:
@@ -358,6 +379,7 @@ def pvs(
                     stats,
                     use_move_ordering,
                     tt,
+                    deadline,
                 )
 
                 if alpha < score < beta:
@@ -376,6 +398,7 @@ def pvs(
                         stats,
                         use_move_ordering,
                         tt,
+                        deadline,
                     )
 
         finally:
@@ -393,6 +416,8 @@ def pvs(
             stats["cutoffs"] += 1
 
             break
+
+    check_search_timeout(deadline)
 
     # Store the completed search result.
     if tt is not None:
@@ -428,6 +453,7 @@ def search_best_move_pvs(
     use_move_ordering=True,
     use_tt=False,
     tt=None,
+    deadline=None,
 ):
     if depth < 1:
         raise ValueError(
@@ -494,6 +520,8 @@ def search_best_move_pvs(
 
         for index, move in enumerate(moves):
 
+            check_search_timeout(deadline)
+
             gs.make_move(move)
 
             try:
@@ -511,6 +539,7 @@ def search_best_move_pvs(
                         stats,
                         use_move_ordering,
                         tt,
+                        deadline,
                     )
 
                 else:
@@ -527,6 +556,7 @@ def search_best_move_pvs(
                         stats,
                         use_move_ordering,
                         tt,
+                        deadline,
                     )
 
                     if alpha < score < beta:
@@ -545,6 +575,7 @@ def search_best_move_pvs(
                             stats,
                             use_move_ordering,
                             tt,
+                            deadline,
                         )
 
             finally:
@@ -559,6 +590,8 @@ def search_best_move_pvs(
 
     finally:
         gs.get_valid_moves()
+
+    check_search_timeout(deadline)
 
     if tt is not None:
 
@@ -583,6 +616,129 @@ def search_best_move_pvs(
     return best_move, best_score, stats
 
 
+
+def iterative_deepening(
+    gs,
+    max_depth=DEPTH,
+    use_move_ordering=True,
+    use_tt=True,
+    tt=None,
+    time_limit=None,
+):
+    """Search progressively deeper; time_limit is in seconds or None."""
+
+    if max_depth < 1:
+        raise ValueError(
+            "Maximum depth must be at least 1"
+        )
+
+    if time_limit is not None and (
+        not isfinite(time_limit) or time_limit < 0
+    ):
+        raise ValueError("Time limit must be finite and non-negative")
+
+    search_start = perf_counter()
+    deadline = (search_start + time_limit
+                if time_limit is not None else None)
+
+    if use_tt:
+        if tt is None:
+            tt = TranspositionTable()
+    else:
+        tt = None
+
+    best_move = None
+    best_score = None
+
+    stats = {
+        "nodes": 0,
+        "cutoffs": 0,
+        "null_window_searches": 0,
+        "researches": 0,
+        "tt_probes": 0,
+        "tt_hits": 0,
+        "tt_cutoffs": 0,
+        "tt_stores": 0,
+        "tt_entries": 0,
+        "completed_depth": 0,
+        "iterations": [],
+        "elapsed_time": 0.0,
+        "timed_out": False,
+        "fallback_used": False,
+    }
+
+    cumulative_metrics = (
+        "nodes",
+        "cutoffs",
+        "null_window_searches",
+        "researches",
+        "tt_probes",
+        "tt_hits",
+        "tt_cutoffs",
+        "tt_stores",
+    )
+
+    valid_moves = gs.get_valid_moves()
+    result = terminal_score(gs, valid_moves, 0)
+    if result is None:
+        moves = order_moves(valid_moves) if use_move_ordering else valid_moves
+        best_move = moves[0]
+
+    for depth in range(1, max_depth + 1):
+
+        iteration_start = perf_counter()
+
+        try:
+            if result is None:
+                check_search_timeout(deadline)
+
+            move, score, iteration_stats = search_best_move_pvs(
+                gs,
+                depth=depth,
+                use_move_ordering=use_move_ordering,
+                use_tt=use_tt,
+                tt=tt,
+                deadline=deadline,
+            )
+        except SearchTimeout:
+            stats["timed_out"] = True
+            break
+
+        elapsed = perf_counter() - iteration_start
+
+        best_move = move
+        best_score = score
+
+        for metric in cumulative_metrics:
+            stats[metric] += iteration_stats[metric]
+
+        stats["tt_entries"] = (
+            len(tt) if tt is not None else 0
+        )
+
+        stats["iterations"].append({
+            "depth": depth,
+            "move": move_to_key(move),
+            "score": score,
+            "elapsed_time": elapsed,
+            **iteration_stats,
+        })
+
+        if move is None:
+            break
+
+        stats["completed_depth"] = depth
+
+    stats["fallback_used"] = (
+        stats["completed_depth"] == 0 and best_move is not None
+    )
+    stats["tt_entries"] = len(tt) if tt is not None else 0
+
+    stats["elapsed_time"] = (
+        perf_counter() - search_start
+    )
+
+    return best_move, best_score, stats
 
 
 

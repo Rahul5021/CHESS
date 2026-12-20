@@ -90,13 +90,170 @@ helper method to make first recursive call
 
 def find_best_move(gs, valid_moves, return_queue):
     global next_move, move_count
-    next_move = None
-    random.shuffle(valid_moves)
-    move_count = 0
-    tt = {}
-    find_move_pvs(gs, valid_moves, DEPTH, -CHECKMATE, CHECKMATE, 1 if gs.whiteToMove else -1)
+
+    next_move, score, stats = search_best_move(
+        gs,
+        depth=DEPTH,
+    )
+
+    move_count = stats["nodes"]
+
     print(move_count)
+
     return_queue.put(next_move)
+    
+    
+
+def terminal_score(gs, valid_moves, ply):
+    # Checkmate or stalemate.
+    if not valid_moves:
+        if gs.inCheck:
+            return -CHECKMATE + ply
+
+        return STALEMATE
+
+    # Automatic draw conditions.
+    if gs.is_insufficient_material():
+        return STALEMATE
+
+    if gs.is_seventy_five_move_rule():
+        return STALEMATE
+
+    if gs.is_fivefold_repetition():
+        return STALEMATE
+
+    # The game is still ongoing.
+    return None
+
+
+def negamax(
+    gs,
+    valid_moves,
+    depth,
+    alpha,
+    beta,
+    ply,
+    stats,
+):
+    stats["nodes"] += 1
+
+    # 1. Check terminal positions.
+    result = terminal_score(
+        gs,
+        valid_moves,
+        ply,
+    )
+
+    if result is not None:
+        return result
+
+    # 2. Evaluate leaf positions.
+    if depth == 0:
+        turn_multiplier = (
+            1 if gs.whiteToMove else -1
+        )
+
+        return turn_multiplier * score_board(gs)
+
+    # 3. Initialise the best score.
+    best_score = float("-inf")
+
+    # 4. Explore legal moves.
+    for move in valid_moves:
+        gs.make_move(move)
+
+        try:
+            next_moves = gs.get_valid_moves()
+
+            score = -negamax(
+                gs,
+                next_moves,
+                depth - 1,
+                -beta,
+                -alpha,
+                ply + 1,
+                stats,
+            )
+
+        finally:
+            gs.undo_move()
+
+        # 5. Update the best score.
+        best_score = max(best_score, score)
+
+        # 6. Update alpha.
+        alpha = max(alpha, best_score)
+
+        # 7. Apply alpha-beta pruning.
+        if alpha >= beta:
+            stats["cutoffs"] += 1
+            break
+
+    return best_score
+
+
+def search_best_move(gs, depth=DEPTH):
+    if depth < 1:
+        raise ValueError(
+            "Search depth must be at least 1"
+        )
+
+    valid_moves = gs.get_valid_moves()
+
+    stats = {
+        "nodes": 1,
+        "cutoffs": 0,
+    }
+
+    result = terminal_score(
+        gs,
+        valid_moves,
+        0,
+    )
+
+    if result is not None:
+        return None, result, stats
+
+    best_move = None
+    best_score = float("-inf")
+
+    alpha = float("-inf")
+    beta = float("inf")
+
+    try:
+        for move in valid_moves:
+            gs.make_move(move)
+
+            try:
+                next_moves = gs.get_valid_moves()
+
+                score = -negamax(
+                    gs,
+                    next_moves,
+                    depth - 1,
+                    -beta,
+                    -alpha,
+                    1,
+                    stats,
+                )
+
+            finally:
+                gs.undo_move()
+
+            if score > best_score:
+                best_score = score
+                best_move = move
+
+            alpha = max(alpha, best_score)
+
+    finally:
+        # Refresh derived engine flags.
+        gs.get_valid_moves()
+
+    return best_move, best_score, stats
+
+
+
 
 
 """
@@ -133,14 +290,11 @@ def find_move_pvs(gs, valid_moves, depth, alpha, beta, turn_multiplier):
 
 
 def find_best_move_pvs(gs, valid_moves, return_queue):
-    global next_move, move_count
-    next_move = None
-    random.shuffle(valid_moves)
-    move_count = 0
-    tt = {}
-    find_move_pvs(gs, valid_moves, DEPTH, -CHECKMATE, CHECKMATE, 1 if gs.whiteToMove else -1)
-    print(move_count)
-    return_queue.put(next_move)
+    find_best_move(
+        gs,
+        valid_moves,
+        return_queue,
+    )
 
 
 """

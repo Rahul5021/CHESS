@@ -1,7 +1,15 @@
 import random
 
-piece_score = {"K": 0, "Q": 9, "R": 5, "B": 3, "N": 3, "p": 1}
-CHECKMATE = 1000
+piece_score = {
+    "K": 0,
+    "Q": 900,
+    "R": 500,
+    "B": 300,
+    "N": 300,
+    "p": 100,
+}
+
+CHECKMATE = 100_000
 STALEMATE = 0
 DEPTH = 3
 MAX_KILLER_MOVES = 20
@@ -51,15 +59,16 @@ white_pawn_position_score = [[8, 8, 8, 8, 8, 8, 8, 8],
                              [1, 1, 1, 0, 0, 1, 1, 1],
                              [0, 0, 0, 0, 0, 0, 0, 0]]
 
-black_pawn_position_score = [[0, 0, 0, 0, 0, 0, 0, 0],
-                             [1, 1, 1, 0, 0, 1, 1, 1],
-                             [1, 1, 2, 3, 3, 2, 1, 1],
-                             [1, 2, 3, 4, 4, 3, 2, 1],
-                             [2, 3, 3, 5, 5, 3, 3, 2],
-                             [2, 3, 3, 5, 5, 3, 3, 2],
-                             [5, 6, 6, 7, 7, 6, 6, 5],
-                             [8, 8, 8, 8, 8, 8, 8, 8],
-                             [8, 8, 8, 8, 8, 8, 8, 8]]
+black_pawn_position_score = [
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 2, 3, 3, 2, 1, 1],
+    [1, 2, 3, 4, 4, 3, 2, 1],
+    [2, 3, 3, 5, 5, 3, 3, 2],
+    [2, 3, 3, 5, 5, 3, 3, 2],
+    [5, 6, 6, 7, 7, 6, 6, 5],
+    [8, 8, 8, 8, 8, 8, 8, 8],
+]
 
 king_position_scores = [[1, 1.5, 2, 2.5, 2.5, 2, 1.5, 1],
                         [1.5, 2, 2.5, 3, 3, 2.5, 2, 1.5],
@@ -73,6 +82,44 @@ king_position_scores = [[1, 1.5, 2, 2.5, 2.5, 2, 1.5, 1],
 piece_position_scores = {"N": knight_position_score, "B": bishop_position_score, "Q": queen_position_score,
                          "R": rook_position_score, "wp": white_pawn_position_score, "bp": black_pawn_position_score,
                          "K": king_position_scores}
+
+
+# Convert legacy piece-square weights into centipawns.
+# This conversion runs once when the module is imported.
+
+def convert_position_tables_to_centipawns(tables):
+    converted_tables = {}
+
+    for piece, table in tables.items():
+        converted_table = []
+
+        for row in table:
+            converted_row = []
+
+            for value in row:
+                scaled_value = value * 10
+
+                if scaled_value != int(scaled_value):
+                    raise ValueError(
+                        f"Cannot exactly convert {piece} "
+                        f"position value {value} to centipawns"
+                    )
+
+                converted_row.append(int(scaled_value))
+
+            converted_table.append(converted_row)
+
+        converted_tables[piece] = converted_table
+
+    return converted_tables
+
+
+piece_position_scores_cp = (
+    convert_position_tables_to_centipawns(
+        piece_position_scores
+    )
+)
+
 
 """
 Picks and returns a random move
@@ -367,42 +414,60 @@ A positive score is good for white, a negative score is good for black
 """
 
 
+
+
 def score_board(gs):
     if gs.checkMate:
         if gs.whiteToMove:
-            return -CHECKMATE  # black wins
-        else:
-            return CHECKMATE  # white wins
+            return -CHECKMATE
+        return CHECKMATE
+
     if gs.staleMate:
         return STALEMATE
+
     score = 0
+
     for row in range(len(gs.board)):
         for col in range(len(gs.board[row])):
             square = gs.board[row][col]
-            if square != "--":
-                piece_position_score = 0
-                if square[1] == 'p':
-                    piece_position_score = piece_position_scores[square][row][col]
-                else:
-                    piece_position_score = piece_position_scores[square[1]][row][col]
-                if square[0] == 'w':
-                    if square[1] == 'K':
-                        score += piece_score[square[1]] * 10 + piece_position_score * .1
-                    else:
-                        score += piece_score[square[1]] + piece_position_score * .1
-                elif square[0] == 'b':
-                    if square[1] == 'K':
-                        score -= piece_score[square[1]] * 10 + piece_position_score * .1
-                    else:
-                        score -= piece_score[square[1]] + piece_position_score * .1
-    pawn_structure_score = evaluate_pawn_structure(gs)
-    score += pawn_structure_score
+
+            if square == "--":
+                continue
+
+            colour = square[0]
+            piece = square[1]
+
+            if piece == "p":
+                positional_value = (
+                    piece_position_scores_cp[square][row][col]
+                )
+            else:
+                positional_value = (
+                    piece_position_scores_cp[piece][row][col]
+                )
+
+            material_value = piece_score[piece]
+
+            piece_value = (
+                material_value + positional_value
+            )
+
+            if colour == "w":
+                score += piece_value
+            else:
+                score -= piece_value
+
+    score += evaluate_pawn_structure(gs)
+
     if gs.inCheck:
         if gs.whiteToMove:
-            score -= 0.5
+            score -= 50
         else:
-            score += 0.5
+            score += 50
+
     return score
+
+
 
 
 # move ordering
@@ -468,58 +533,91 @@ def new_order_moves(gs, valid_moves, depth):
 
 # pawn structure
 # pawn structure evaluation
+
 def evaluate_pawn_structure(gs):
     score = 0
+
     for row in range(len(gs.board)):
         for col in range(len(gs.board[row])):
             square = gs.board[row][col]
-            if square == 'wp':
-                # Isolated pawn penalty
-                if col > 0 and gs.board[row][col - 1] != 'wp' and gs.board[row + 1][col - 1] != 'wp' and \
-                        gs.board[row - 1][col - 1] != 'wp':
-                    score -= 0.5
-                elif col < 7 and gs.board[row][col + 1] != 'wp' and gs.board[row + 1][col + 1] != 'wp' and \
-                        gs.board[row - 1][col + 1] != 'wp':
-                    score -= 0.5
 
-                # Passed pawn bonus
-                if row >= 5 and gs.board[row - 1][col] == '--' and gs.board[row - 2][col] == '--' and \
-                        gs.board[row - 3][col] == '--':
-                    score += 1
+            if square == "wp":
 
-                # Pawn chain bonus
-                if row >= 1 and gs.board[row - 1][col] == 'wp':
-                    if row >= 2 and gs.board[row - 2][col] == 'wp':
-                        if row >= 3 and gs.board[row - 3][col] == 'wp':
-                            score += 1
+                # Isolated pawn penalty.
+                if (
+                    col > 0
+                    and gs.board[row][col - 1] != "wp"
+                    and gs.board[row + 1][col - 1] != "wp"
+                    and gs.board[row - 1][col - 1] != "wp"
+                ):
+                    score -= 50
+
+                elif (
+                    col < 7
+                    and gs.board[row][col + 1] != "wp"
+                    and gs.board[row + 1][col + 1] != "wp"
+                    and gs.board[row - 1][col + 1] != "wp"
+                ):
+                    score -= 50
+
+                # Passed pawn bonus.
+                if (
+                    row >= 5
+                    and gs.board[row - 1][col] == "--"
+                    and gs.board[row - 2][col] == "--"
+                    and gs.board[row - 3][col] == "--"
+                ):
+                    score += 100
+
+                # Pawn chain bonus.
+                if row >= 1 and gs.board[row - 1][col] == "wp":
+                    if row >= 2 and gs.board[row - 2][col] == "wp":
+                        if row >= 3 and gs.board[row - 3][col] == "wp":
+                            score += 100
                         else:
-                            score += 0.5
+                            score += 50
                     else:
-                        score += 0.25
+                        score += 25
 
-            elif square == 'bp':
-                # Isolated pawn penalty
-                if col > 0 and gs.board[row][col - 1] != 'bp' and gs.board[row + 1][col - 1] != 'bp' and \
-                        gs.board[row - 1][col - 1] != 'bp':
-                    score += 0.5
-                elif col < 7 and gs.board[row][col + 1] != 'bp' and gs.board[row + 1][col + 1] != 'bp' and \
-                        gs.board[row - 1][col + 1] != 'bp':
-                    score += 0.5
+            elif square == "bp":
 
-                # Passed pawn bonus
-                if row <= 2 and gs.board[row + 1][col] == '--' and gs.board[row + 2][col] == '--' and \
-                        gs.board[row + 3][col] == '--':
-                    score -= 1
+                # Isolated pawn penalty.
+                if (
+                    col > 0
+                    and gs.board[row][col - 1] != "bp"
+                    and gs.board[row + 1][col - 1] != "bp"
+                    and gs.board[row - 1][col - 1] != "bp"
+                ):
+                    score += 50
 
-                # Pawn chain bonus
-                if row <= 6 and gs.board[row + 1][col] == 'bp':
-                    if row <= 5 and gs.board[row + 2][col] == 'bp':
-                        if row <= 4 and gs.board[row + 3][col] == 'bp':
-                            score -= 1
+                elif (
+                    col < 7
+                    and gs.board[row][col + 1] != "bp"
+                    and gs.board[row + 1][col + 1] != "bp"
+                    and gs.board[row - 1][col + 1] != "bp"
+                ):
+                    score += 50
+
+                # Passed pawn bonus.
+                if (
+                    row <= 2
+                    and gs.board[row + 1][col] == "--"
+                    and gs.board[row + 2][col] == "--"
+                    and gs.board[row + 3][col] == "--"
+                ):
+                    score -= 100
+
+                # Pawn chain bonus.
+                if row <= 6 and gs.board[row + 1][col] == "bp":
+                    if row <= 5 and gs.board[row + 2][col] == "bp":
+                        if row <= 4 and gs.board[row + 3][col] == "bp":
+                            score -= 100
                         else:
-                            score -= 0.5
+                            score -= 50
                     else:
-                        score -= 0.25
+                        score -= 25
+
     return score
+
 
 

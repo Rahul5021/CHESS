@@ -126,6 +126,56 @@ def terminal_score(gs, valid_moves, ply):
     return None
 
 
+# Piece values used exclusively for move ordering.
+ORDERING_PIECE_VALUES = {
+    "p": 1,
+    "N": 3,
+    "B": 3,
+    "R": 5,
+    "Q": 9,
+    "K": 10,
+}
+
+
+def move_ordering_score(move):
+    score = 0
+
+    # Prioritise captures using MVV-LVA.
+    if move.is_piece_capture:
+        victim_value = ORDERING_PIECE_VALUES[
+            move.piece_captured[1]
+        ]
+
+        attacker_value = ORDERING_PIECE_VALUES[
+            move.piece_moved[1]
+        ]
+
+        score += (
+            1000
+            + 10 * victim_value
+            - attacker_value
+        )
+
+    # Prioritise pawn promotions.
+    if move.is_pawn_promotion:
+        promotion_value = ORDERING_PIECE_VALUES[
+            move.promotion_choice
+        ]
+
+        score += 2000 + 10 * promotion_value
+
+    return score
+
+
+def order_moves(valid_moves):
+    return sorted(
+        valid_moves,
+        key=move_ordering_score,
+        reverse=True,
+    )
+
+
+
 def negamax(
     gs,
     valid_moves,
@@ -134,6 +184,7 @@ def negamax(
     beta,
     ply,
     stats,
+    use_move_ordering=True,
 ):
     stats["nodes"] += 1
 
@@ -159,7 +210,12 @@ def negamax(
     best_score = float("-inf")
 
     # 4. Explore legal moves.
-    for move in valid_moves:
+    moves = (
+        order_moves(valid_moves)
+        if use_move_ordering
+        else valid_moves
+    )
+    for move in moves:
         gs.make_move(move)
 
         try:
@@ -173,7 +229,9 @@ def negamax(
                 -alpha,
                 ply + 1,
                 stats,
+                use_move_ordering=use_move_ordering,
             )
+            
 
         finally:
             gs.undo_move()
@@ -192,7 +250,7 @@ def negamax(
     return best_score
 
 
-def search_best_move(gs, depth=DEPTH):
+def search_best_move(gs, depth=DEPTH, use_move_ordering=True):
     if depth < 1:
         raise ValueError(
             "Search depth must be at least 1"
@@ -219,9 +277,15 @@ def search_best_move(gs, depth=DEPTH):
 
     alpha = float("-inf")
     beta = float("inf")
+    
+    moves = (
+        order_moves(valid_moves)
+        if use_move_ordering
+        else valid_moves
+    )
 
     try:
-        for move in valid_moves:
+        for move in moves:
             gs.make_move(move)
 
             try:
@@ -235,6 +299,7 @@ def search_best_move(gs, depth=DEPTH):
                     -alpha,
                     1,
                     stats,
+                    use_move_ordering=use_move_ordering,
                 )
 
             finally:

@@ -9,6 +9,14 @@ export type MoveKey = [
     Promotion | null
 ]
 
+export type MaterialState = {
+    capturedByWhite: string[]
+    capturedByBlack: string[]
+    whiteMaterial: number
+    blackMaterial: number
+    materialAdvantage: number
+}
+
 export type GameState = {
     board: string[][]
     whiteToMove: boolean
@@ -22,6 +30,7 @@ export type GameState = {
     }
     lastMove: MoveKey | null
     checkedKing: [number, number] | null
+    material: MaterialState
 }
 
 export type SearchResult = {

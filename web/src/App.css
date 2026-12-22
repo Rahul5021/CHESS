@@ -338,3 +338,280 @@
         #9e2222 100%
     );
 }
+
+.player-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.captured-pieces {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    min-height: 22px;
+}
+
+.captured-piece {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+}
+
+.material-advantage {
+    font-size: 13px;
+    font-weight: 600;
+    color: #aab4c0;
+    margin-left: 5px;
+}
+
+
+.board-with-evaluation {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+}
+
+.board-with-evaluation .chessboard {
+    flex: 1;
+    min-width: 0;
+}
+
+.evaluation-bar {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 28px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #111111;
+}
+
+.evaluation-black,
+.evaluation-white {
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    transition: height 0.4s ease;
+}
+
+.evaluation-black {
+    background: #111111;
+    color: #ffffff;
+    align-items: flex-start;
+}
+
+.evaluation-white {
+    background: #eeeeee;
+    color: #111111;
+    align-items: flex-end;
+}
+
+.evaluation-bar span {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 0;
+}
+
+.sound-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 14px;
+    color: #aeb8c4;
+    cursor: pointer;
+}
+
+.sound-toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: #81b64c;
+    cursor: pointer;
+}
+
+.piece[draggable="true"] {
+    cursor: grab;
+}
+
+.piece[draggable="true"] {
+    pointer-events: auto;
+    cursor: grab;
+    -webkit-user-drag: element;
+    user-select: none;
+}
+
+.piece[draggable="false"] {
+    cursor: default;
+}
+
+.custom-difficulty {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.custom-difficulty input[type="range"] {
+    width: 100%;
+    accent-color: #81b64c;
+    cursor: pointer;
+}
+
+.difficulty-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    background: #171a20;
+    color: #a4adba;
+    font-size: 12px;
+}
+
+/* Mobile and tablet optimisation */
+
+@media (max-width: 600px) {
+
+    .app {
+        padding: 10px;
+    }
+
+    .app-header {
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .app-header h1 {
+        font-size: 24px;
+    }
+
+    .app-header p {
+        font-size: 12px;
+    }
+
+    .engine-status {
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .game-layout {
+        gap: 12px;
+    }
+
+    .board-section {
+        max-width: 100%;
+    }
+
+    .board-with-evaluation {
+        gap: 4px;
+    }
+
+    .evaluation-bar {
+        width: 22px;
+    }
+
+    .evaluation-bar span {
+        font-size: 10px;
+    }
+
+    .player-bar {
+        padding: 8px 10px;
+        margin: 4px 0;
+    }
+
+    .player-bar strong {
+        font-size: 14px;
+    }
+
+    .player-bar span {
+        font-size: 11px;
+    }
+
+    .captured-pieces {
+        min-height: 16px;
+    }
+
+    .captured-piece {
+        width: 16px;
+        height: 16px;
+    }
+
+    .rank-label,
+    .file-label {
+        font-size: 9px;
+    }
+
+    .game-status {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .sidebar {
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .controls button,
+    .panel select {
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    .promotion-modal {
+        width: 100%;
+        max-width: 320px;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .promotion-options {
+        gap: 6px;
+    }
+
+    .promotion-options button {
+        min-width: 0;
+        min-height: 44px;
+    }
+
+    .move-history {
+        max-height: 200px;
+    }
+}
+
+/* Touchscreen interaction */
+
+@media (hover: none) and (pointer: coarse) {
+
+    .square:not(:disabled):hover {
+        box-shadow: none;
+    }
+
+    .square {
+        touch-action: manipulation;
+    }
+
+    .piece[draggable="true"] {
+        pointer-events: none;
+        -webkit-user-drag: none;
+    }
+}
+
+/* Sound toggle specificity fix */
+
+.panel .sound-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}

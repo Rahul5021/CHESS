@@ -132,7 +132,7 @@ self.onmessage = (event) => {
                 const result = callPython(
                     'play_ai_move',
                     data.timeLimit,
-                    8
+                    data.maxDepth ?? 8
                 )
 
                 self.postMessage({
@@ -153,10 +153,13 @@ self.onmessage = (event) => {
             }
 
             case 'undo': {
+                const playerIsWhite =
+                    data.playerColour !== 'b'
+
                 let state = callPython('undo_move')
 
                 if (
-                    !state.whiteToMove &&
+                    state.whiteToMove !== playerIsWhite &&
                     state.moveHistory.length > 0
                 ) {
                     state = callPython('undo_move')

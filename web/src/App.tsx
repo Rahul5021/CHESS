@@ -6,6 +6,14 @@ import {
 } from 'react'
 
 import ChessBoard from './components/ChessBoard'
+import CapturedPieces from './components/CapturedPieces'
+import EvaluationBar from './components/EvaluationBar'
+import { playSound } from './utils/sounds'
+
+import {
+    DIFFICULTIES,
+    type Difficulty
+} from './difficulty'
 
 import type {
     GameState,
@@ -19,6 +27,9 @@ function App() {
 
     const workerRef = useRef<Worker | null>(null)
     const busyRef = useRef(false)
+    const [playerColour, setPlayerColour] = useState<'w' | 'b'>('w')
+    const playerColourRef = useRef<'w' | 'b'>('w')
+    const [nextColour, setNextColour] = useState<'w' | 'b' | 'random'>('w')
 
     const [game, setGame] =
         useState<GameState | null>(null)
@@ -32,11 +43,20 @@ function App() {
     const [search, setSearch] =
         useState<SearchResult | null>(null)
 
+    const [soundEnabled, setSoundEnabled] = useState(true)
+
+    const soundEnabledRef = useRef(true)
+
     const [busy, setBusy] = useState(false)
 
-    const [timeLimit, setTimeLimit] = useState(1)
+    const [difficulty, setDifficulty] =
+        useState<Difficulty>('intermediate')
 
-    const timeLimitRef = useRef(1)
+    const [timeLimit, setTimeLimit] = useState(0.5)
+    const timeLimitRef = useRef(0.5)
+
+    const [maxDepth, setMaxDepth] = useState(3)
+    const maxDepthRef = useRef(3)
 
     const [status, setStatus] = useState(
         'Initialising engine...'
@@ -53,12 +73,58 @@ function App() {
 
         workerRef.current = worker
 
+        let previousState: GameState | null = null
+
+        function playStateSound(
+            previous: GameState | null,
+            current: GameState
+        ) {
+            if (!soundEnabledRef.current || !previous) {
+                return
+            }
+
+            // Only play sounds when a new move is completed.
+            if (
+                current.moveHistory.length !==
+                previous.moveHistory.length + 1
+            ) {
+                return
+            }
+
+            // Game termination takes priority.
+            if (current.status.game_over) {
+                playSound(
+                    current.status.result === '1/2-1/2'
+                        ? 'draw'
+                        : 'gameOver'
+                )
+                return
+            }
+
+            const previousCaptures =
+                previous.material.capturedByWhite.length +
+                previous.material.capturedByBlack.length
+
+            const currentCaptures =
+                current.material.capturedByWhite.length +
+                current.material.capturedByBlack.length
+
+            if (currentCaptures > previousCaptures) {
+                playSound('capture')
+            } else {
+                playSound('move')
+            }
+        }
+
         function updateBusy(value: boolean) {
             busyRef.current = value
             setBusy(value)
         }
 
         function receiveState(state: GameState) {
+
+            playStateSound(previousState, state)
+            previousState = state
 
             setGame(state)
             setSelected(null)
@@ -70,13 +136,14 @@ function App() {
                 return
             }
 
-            if (!state.whiteToMove) {
+            if (state.whiteToMove !== (playerColourRef.current === 'w')) {
                 updateBusy(true)
                 setStatus('Computer is thinking...')
 
                 worker.postMessage({
                     type: 'aiMove',
-                    timeLimit: timeLimitRef.current
+                    timeLimit: timeLimitRef.current,
+                    maxDepth: maxDepthRef.current
                 })
 
                 return
@@ -172,7 +239,7 @@ function App() {
             !game ||
             busyRef.current ||
             game.status.game_over ||
-            !game.whiteToMove ||
+            game.whiteToMove !== (playerColour === 'w') ||
             promotionMoves.length > 0
         ) return
 
@@ -200,7 +267,7 @@ function App() {
             return
         }
 
-        if (game.board[row][col].startsWith('w')) {
+        if (game.board[row][col].startsWith(playerColour)) {
             setSelected([row, col])
         } else {
             setSelected(null)
@@ -213,17 +280,39 @@ function App() {
         setSearch(null)
         setSelected(null)
         setPromotionMoves([])
+        const colour = nextColour === 'random'
+            ? (Math.random() < 0.5 ? 'w' : 'b')
+            : nextColour
+        playerColourRef.current = colour
+        setPlayerColour(colour)
         sendCommand({ type: 'reset' })
     }
 
     function undoTurn() {
-        if (busyRef.current) return
+        if (busyRef.current || !game || game.moveHistory.length <= (playerColour === 'b' ? 1 : 0)) return
 
         setSearch(null)
         setSelected(null)
         setPromotionMoves([])
-        sendCommand({ type: 'undo' })
+        sendCommand({ type: 'undo', playerColour: playerColourRef.current })
     }
+
+    function changeDifficulty(value: Difficulty) {
+        setDifficulty(value)
+
+        if (value === 'custom') {
+            return
+        }
+
+        const settings = DIFFICULTIES[value]
+
+        setTimeLimit(settings.timeLimit)
+        timeLimitRef.current = settings.timeLimit
+
+        setMaxDepth(settings.maxDepth)
+        maxDepthRef.current = settings.maxDepth
+    }
+
 
     return (
         <main className="app">
@@ -249,28 +338,63 @@ function App() {
                     <section className="board-section">
 
                         <div className="player-bar">
-                            <strong>♚ Computer</strong>
+                            <div className="player-details">
+                                <strong>{playerColour === 'w' ? '♚' : '♔'} Computer</strong>
+
+                                <CapturedPieces
+                                    pieces={playerColour === 'w' ? game.material.capturedByBlack : game.material.capturedByWhite}
+                                    advantage={
+                                        playerColour === 'w' ? -game.material.materialAdvantage : game.material.materialAdvantage
+                                    }
+                                />
+                            </div>
+
                             <span>Custom Python AI</span>
                         </div>
 
-                        <ChessBoard
-                            board={game.board}
-                            selected={selected}
-                            legalTargets={legalTargets}
-                            disabled={
-                                busy ||
-                                !game.whiteToMove ||
-                                game.status.game_over ||
-                                promotionMoves.length > 0
-                            }
-                            onSquareClick={handleSquareClick}
-                            lastMove={game.lastMove}
-                            checkedKing={game.checkedKing}
-                        />
+                        <div className="board-with-evaluation">
+
+                            <EvaluationBar
+                                playerColour={playerColour}
+                                score={
+                                    search?.score != null
+                                        ? (playerColour === 'w' ? -search.score : search.score)
+                                        : null
+                                }
+                                result={game.status.result}
+                            />
+
+                            <ChessBoard
+                                playerColour={playerColour}
+                                board={game.board}
+                                selected={selected}
+                                legalTargets={legalTargets}
+                                disabled={
+                                    busy ||
+                                    game.whiteToMove !== (playerColour === 'w') ||
+                                    game.status.game_over ||
+                                    promotionMoves.length > 0
+                                }
+                                onSquareClick={handleSquareClick}
+                                lastMove={game.lastMove}
+                                checkedKing={game.checkedKing}
+                            />
+
+                        </div>
 
                         <div className="player-bar">
-                            <strong>♔ You</strong>
-                            <span>White</span>
+                            <div className="player-details">
+                                <strong>{playerColour === 'w' ? '♔' : '♚'} You</strong>
+
+                                <CapturedPieces
+                                    pieces={playerColour === 'w' ? game.material.capturedByWhite : game.material.capturedByBlack}
+                                    advantage={
+                                        playerColour === 'w' ? game.material.materialAdvantage : -game.material.materialAdvantage
+                                    }
+                                />
+                            </div>
+
+                            <span>{playerColour === 'w' ? 'White' : 'Black'}</span>
                         </div>
 
                         <div
@@ -295,6 +419,19 @@ function App() {
                         <section className="panel">
                             <h2>Game controls</h2>
 
+                            <label htmlFor="next-colour">Play as (next game)</label>
+                            <select
+                                id="next-colour"
+                                value={nextColour}
+                                disabled={busy}
+                                onChange={event => setNextColour(event.target.value as 'w' | 'b' | 'random')}
+                                style={{ marginBottom: 12 }}
+                            >
+                                <option value="w">White</option>
+                                <option value="b">Black</option>
+                                <option value="random">Random</option>
+                            </select>
+
                             <div className="controls">
                                 <button
                                     disabled={busy}
@@ -306,7 +443,7 @@ function App() {
                                 <button
                                     disabled={
                                         busy ||
-                                        game.moveHistory.length === 0
+                                        game.moveHistory.length <= (playerColour === 'b' ? 1 : 0)
                                     }
                                     onClick={undoTurn}
                                 >
@@ -314,38 +451,97 @@ function App() {
                                 </button>
                             </div>
 
-                            <label htmlFor="thinking-time">
-                                AI thinking time
+                            <label htmlFor="difficulty">
+                                AI difficulty
                             </label>
 
                             <select
-                                id="thinking-time"
-                                value={timeLimit}
+                                id="difficulty"
+                                value={difficulty}
                                 disabled={busy}
-                                onChange={event => {
-                                    const value =
-                                        Number(event.target.value)
-
-                                    timeLimitRef.current = value
-                                    setTimeLimit(value)
-                                }}
+                                onChange={event =>
+                                    changeDifficulty(
+                                        event.target.value as Difficulty
+                                    )
+                                }
                             >
-                                <option value={0.1}>
-                                    100 milliseconds
-                                </option>
-                                <option value={0.5}>
-                                    500 milliseconds
-                                </option>
-                                <option value={1}>
-                                    1 second
-                                </option>
-                                <option value={2}>
-                                    2 seconds
-                                </option>
-                                <option value={5}>
-                                    5 seconds
+                                {Object.entries(DIFFICULTIES).map(
+                                    ([key, settings]) => (
+                                        <option key={key} value={key}>
+                                            {settings.label}
+                                        </option>
+                                    )
+                                )}
+
+                                <option value="custom">
+                                    Custom
                                 </option>
                             </select>
+
+                            {difficulty === 'custom' && (
+                                <div className="custom-difficulty">
+
+                                    <label htmlFor="max-depth">
+                                        Maximum depth: {maxDepth}
+                                    </label>
+
+                                    <input
+                                        id="max-depth"
+                                        type="range"
+                                        min={1}
+                                        max={8}
+                                        step={1}
+                                        value={maxDepth}
+                                        disabled={busy}
+                                        onChange={event => {
+                                            const value = Number(event.target.value)
+
+                                            setMaxDepth(value)
+                                            maxDepthRef.current = value
+                                        }}
+                                    />
+
+                                    <label htmlFor="thinking-time">
+                                        Thinking time: {timeLimit} seconds
+                                    </label>
+
+                                    <input
+                                        id="thinking-time"
+                                        type="range"
+                                        min={0.1}
+                                        max={5}
+                                        step={0.05}
+                                        value={timeLimit}
+                                        disabled={busy}
+                                        onChange={event => {
+                                            const value = Number(event.target.value)
+
+                                            setTimeLimit(value)
+                                            timeLimitRef.current = value
+                                        }}
+                                    />
+
+                                </div>
+                            )}
+
+                            <div className="difficulty-summary">
+                                <span>Maximum depth: {maxDepth}</span>
+                                <span>Time budget: {timeLimit * 1000} ms</span>
+                            </div>
+
+                            <label className="sound-toggle">
+                                <input
+                                    type="checkbox"
+                                    checked={soundEnabled}
+                                    onChange={event => {
+                                        const enabled = event.target.checked
+
+                                        soundEnabledRef.current = enabled
+                                        setSoundEnabled(enabled)
+                                    }}
+                                />
+                                Enable sound effects
+                            </label>
                         </section>
 
                         <section className="panel">
@@ -397,12 +593,12 @@ function App() {
                                                 className="move-row"
                                                 key={i}
                                             >
-                                                <span>{i+1}.</span>
+                                                <span>{i + 1}.</span>
                                                 <span>
-                                                    {game.moveHistory[i*2]}
+                                                    {game.moveHistory[i * 2]}
                                                 </span>
                                                 <span>
-                                                    {game.moveHistory[i*2+1]}
+                                                    {game.moveHistory[i * 2 + 1]}
                                                 </span>
                                             </div>
                                         )

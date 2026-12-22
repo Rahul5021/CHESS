@@ -12,6 +12,64 @@ from transposition_table import move_to_key
 
 gs = load_fen(STARTING_FEN)
 
+MATERIAL_VALUES = {
+    "p": 1,
+    "N": 3,
+    "B": 3,
+    "R": 5,
+    "Q": 9,
+    "K": 0,
+}
+
+
+def get_material_state():
+
+    captured_by_white = []
+    captured_by_black = []
+
+    for move in gs.moveLog:
+
+        captured = move.piece_captured
+
+        if captured == "--":
+            continue
+
+        if move.piece_moved[0] == "w":
+            captured_by_white.append(captured)
+        else:
+            captured_by_black.append(captured)
+
+    captured_by_white.sort(
+        key=lambda piece: MATERIAL_VALUES[piece[1]]
+    )
+
+    captured_by_black.sort(
+        key=lambda piece: MATERIAL_VALUES[piece[1]]
+    )
+
+    white_material = 0
+    black_material = 0
+
+    for row in gs.board:
+        for piece in row:
+
+            if piece == "--":
+                continue
+
+            value = MATERIAL_VALUES[piece[1]]
+
+            if piece[0] == "w":
+                white_material += value
+            else:
+                black_material += value
+
+    return {
+        "capturedByWhite": captured_by_white,
+        "capturedByBlack": captured_by_black,
+        "whiteMaterial": white_material,
+        "blackMaterial": black_material,
+        "materialAdvantage": white_material - black_material,
+    }
 
 def get_state():
 
@@ -62,6 +120,7 @@ def get_state():
         ],
         "lastMove": last_move,
         "checkedKing": checked_king,
+        "material": get_material_state(),
     })
 
 

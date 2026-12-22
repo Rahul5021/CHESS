@@ -1,0 +1,82 @@
+Chess Evaluation Benchmark
+===========================================================================
+
+Starting position
+---------------------------------------------------------------------------
+Static score: 0.00000000
+Search score: 100.00000000
+Best move: d3
+Nodes: 1,659
+Score type: int
+
+White pawn advantage
+---------------------------------------------------------------------------
+Static score: 90.00000000
+Search score: 110.00000000
+Best move: e5
+Nodes: 41
+Score type: int
+
+Black pawn advantage
+---------------------------------------------------------------------------
+Static score: -90.00000000
+Search score: 100.00000000
+Best move: Kg7
+Nodes: 63
+Score type: int
+
+White queen advantage
+---------------------------------------------------------------------------
+Static score: 930.00000000
+Search score: 985.00000000
+Best move: Qb7
+Nodes: 1,063
+Score type: int
+
+Black queen advantage
+---------------------------------------------------------------------------
+Static score: -930.00000000
+Search score: 985.00000000
+Best move: Kg7
+Nodes: 817
+Score type: int
+
+Kiwipete
+---------------------------------------------------------------------------
+Static score: 90.00000000
+Search score: 610.00000000
+Best move: Bxa6
+Nodes: 2,438
+Score type: int
+
+White mate in one
+---------------------------------------------------------------------------
+Static score: 940.00000000
+Search score: 99999.00000000
+Best move: Qg7
+Nodes: 400
+Score type: int
+
+Black mate in one
+---------------------------------------------------------------------------
+Static score: -940.00000000
+Search score: 99999.00000000
+Best move: Qg2
+Nodes: 400
+Score type: int
+
+White material capture
+---------------------------------------------------------------------------
+Static score: -390.00000000
+Search score: 580.00000000
+Best move: Rxd5
+Nodes: 149
+Score type: int
+
+Black material capture
+---------------------------------------------------------------------------
+Static score: 390.00000000
+Search score: 580.00000000
+Best move: Rxd4
+Nodes: 92
+Score type: int

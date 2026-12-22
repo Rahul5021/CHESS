@@ -1,0 +1,315 @@
+
+===========================================================================
+STARTING POSITION
+===========================================================================
+
+Budget: 0 ms
+Median elapsed: 0.136 ms
+Median overrun: 0.136 ms
+Maximum overrun: 0.179 ms
+Completed depths: [0, 0, 0]
+Selected moves: ['a3', 'a3', 'a3']
+Timeouts: 3/3
+Fallbacks: 3/3
+
+Budget: 10 ms
+Median elapsed: 10.210 ms
+Median overrun: 0.210 ms
+Maximum overrun: 0.312 ms
+Completed depths: [1, 1, 1]
+Selected moves: ['d3', 'd3', 'd3']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 50 ms
+Median elapsed: 50.311 ms
+Median overrun: 0.311 ms
+Maximum overrun: 0.525 ms
+Completed depths: [2, 2, 2]
+Selected moves: ['d3', 'd3', 'd3']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 100 ms
+Median elapsed: 100.410 ms
+Median overrun: 0.410 ms
+Maximum overrun: 1.085 ms
+Completed depths: [2, 2, 2]
+Selected moves: ['d3', 'd3', 'd3']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 250 ms
+Median elapsed: 250.680 ms
+Median overrun: 0.680 ms
+Maximum overrun: 0.994 ms
+Completed depths: [3, 3, 3]
+Selected moves: ['d3', 'd3', 'd3']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 500 ms
+Median elapsed: 500.961 ms
+Median overrun: 0.961 ms
+Maximum overrun: 0.993 ms
+Completed depths: [3, 3, 3]
+Selected moves: ['d3', 'd3', 'd3']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 1,000 ms
+Median elapsed: 1001.348 ms
+Median overrun: 1.348 ms
+Maximum overrun: 1.650 ms
+Completed depths: [3, 3, 3]
+Selected moves: ['d3', 'd3', 'd3']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 2,000 ms
+Median elapsed: 2003.206 ms
+Median overrun: 3.206 ms
+Maximum overrun: 3.560 ms
+Completed depths: [3, 4, 4]
+Selected moves: ['d3', 'c3', 'c3']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+===========================================================================
+KIWIPETE
+===========================================================================
+
+Budget: 0 ms
+Median elapsed: 0.310 ms
+Median overrun: 0.310 ms
+Maximum overrun: 0.321 ms
+Completed depths: [0, 0, 0]
+Selected moves: ['Bxa6', 'Bxa6', 'Bxa6']
+Timeouts: 3/3
+Fallbacks: 3/3
+
+Budget: 10 ms
+Median elapsed: 10.524 ms
+Median overrun: 0.524 ms
+Maximum overrun: 0.563 ms
+Completed depths: [0, 0, 0]
+Selected moves: ['Bxa6', 'Bxa6', 'Bxa6']
+Timeouts: 3/3
+Fallbacks: 3/3
+
+Budget: 50 ms
+Median elapsed: 50.694 ms
+Median overrun: 0.694 ms
+Maximum overrun: 0.757 ms
+Completed depths: [1, 1, 1]
+Selected moves: ['Qxf6', 'Qxf6', 'Qxf6']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 100 ms
+Median elapsed: 100.403 ms
+Median overrun: 0.403 ms
+Maximum overrun: 0.478 ms
+Completed depths: [2, 2, 2]
+Selected moves: ['Bxa6', 'Bxa6', 'Bxa6']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 250 ms
+Median elapsed: 250.727 ms
+Median overrun: 0.727 ms
+Maximum overrun: 0.990 ms
+Completed depths: [2, 2, 2]
+Selected moves: ['Bxa6', 'Bxa6', 'Bxa6']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 500 ms
+Median elapsed: 500.949 ms
+Median overrun: 0.949 ms
+Maximum overrun: 1.125 ms
+Completed depths: [2, 2, 2]
+Selected moves: ['Bxa6', 'Bxa6', 'Bxa6']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 1,000 ms
+Median elapsed: 1001.004 ms
+Median overrun: 1.004 ms
+Maximum overrun: 1.384 ms
+Completed depths: [3, 3, 3]
+Selected moves: ['Bxa6', 'Bxa6', 'Bxa6']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 2,000 ms
+Median elapsed: 2003.447 ms
+Median overrun: 3.447 ms
+Maximum overrun: 3.749 ms
+Completed depths: [3, 3, 3]
+Selected moves: ['Bxa6', 'Bxa6', 'Bxa6']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+===========================================================================
+WHITE MATE IN ONE
+===========================================================================
+
+Budget: 0 ms
+Median elapsed: 0.261 ms
+Median overrun: 0.261 ms
+Maximum overrun: 0.417 ms
+Completed depths: [0, 0, 0]
+Selected moves: ['Ke7', 'Ke7', 'Ke7']
+Timeouts: 3/3
+Fallbacks: 3/3
+
+Budget: 10 ms
+Median elapsed: 10.474 ms
+Median overrun: 0.474 ms
+Maximum overrun: 0.566 ms
+Completed depths: [1, 1, 1]
+Selected moves: ['Qg7', 'Qg7', 'Qg7']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 50 ms
+Median elapsed: 50.715 ms
+Median overrun: 0.715 ms
+Maximum overrun: 2.069 ms
+Completed depths: [2, 2, 2]
+Selected moves: ['Qg7', 'Qg7', 'Qg7']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 100 ms
+Median elapsed: 100.443 ms
+Median overrun: 0.443 ms
+Maximum overrun: 0.731 ms
+Completed depths: [3, 3, 3]
+Selected moves: ['Qg7', 'Qg7', 'Qg7']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 250 ms
+Median elapsed: 251.143 ms
+Median overrun: 1.143 ms
+Maximum overrun: 1.289 ms
+Completed depths: [3, 3, 3]
+Selected moves: ['Qg7', 'Qg7', 'Qg7']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 500 ms
+Median elapsed: 508.749 ms
+Median overrun: 8.749 ms
+Maximum overrun: 36.114 ms
+Completed depths: [4, 4, 3]
+Selected moves: ['Qg7', 'Qg7', 'Qg7']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 1,000 ms
+Median elapsed: 1002.280 ms
+Median overrun: 2.280 ms
+Maximum overrun: 2.678 ms
+Completed depths: [4, 4, 4]
+Selected moves: ['Qg7', 'Qg7', 'Qg7']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 2,000 ms
+Median elapsed: 2005.236 ms
+Median overrun: 5.236 ms
+Maximum overrun: 6.551 ms
+Completed depths: [5, 5, 5]
+Selected moves: ['Qg7', 'Qg7', 'Qg7']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+===========================================================================
+BLACK MATE IN ONE
+===========================================================================
+
+Budget: 0 ms
+Median elapsed: 0.289 ms
+Median overrun: 0.289 ms
+Maximum overrun: 0.370 ms
+Completed depths: [0, 0, 0]
+Selected moves: ['Ke4', 'Ke4', 'Ke4']
+Timeouts: 3/3
+Fallbacks: 3/3
+
+Budget: 10 ms
+Median elapsed: 10.440 ms
+Median overrun: 0.440 ms
+Maximum overrun: 0.610 ms
+Completed depths: [1, 1, 1]
+Selected moves: ['Qg2', 'Qg2', 'Qg2']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 50 ms
+Median elapsed: 50.583 ms
+Median overrun: 0.583 ms
+Maximum overrun: 0.672 ms
+Completed depths: [2, 2, 2]
+Selected moves: ['Qg2', 'Qg2', 'Qg2']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 100 ms
+Median elapsed: 101.204 ms
+Median overrun: 1.204 ms
+Maximum overrun: 18.169 ms
+Completed depths: [3, 3, 2]
+Selected moves: ['Qg2', 'Qg2', 'Qg2']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 250 ms
+Median elapsed: 251.495 ms
+Median overrun: 1.495 ms
+Maximum overrun: 1.760 ms
+Completed depths: [3, 3, 3]
+Selected moves: ['Qg2', 'Qg2', 'Qg2']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 500 ms
+Median elapsed: 501.585 ms
+Median overrun: 1.585 ms
+Maximum overrun: 1.701 ms
+Completed depths: [4, 4, 4]
+Selected moves: ['Qg2', 'Qg2', 'Qg2']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 1,000 ms
+Median elapsed: 1002.238 ms
+Median overrun: 2.238 ms
+Maximum overrun: 2.752 ms
+Completed depths: [4, 4, 4]
+Selected moves: ['Qg2', 'Qg2', 'Qg2']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+Budget: 2,000 ms
+Median elapsed: 2003.524 ms
+Median overrun: 3.524 ms
+Maximum overrun: 5.116 ms
+Completed depths: [5, 5, 4]
+Selected moves: ['Qg2', 'Qg2', 'Qg2']
+Timeouts: 3/3
+Fallbacks: 0/3
+
+===========================================================================
+AGGREGATE TIME CONTROL RESULTS
+===========================================================================
+Total searches: 96
+Median overrun: 0.741 ms
+Maximum overrun: 36.114 ms
+Timeouts: 96
+Fallbacks: 15
+Legal move validation: PASS
+Game state restoration: PASS

@@ -1,0 +1,274 @@
+Negamax vs Principal Variation Search
+===========================================================================
+Search depth: 3
+Repetitions: 3
+
+Starting position
+---------------------------------------------------------------------------
+
+Negamax
+Move: d3
+Score: 100
+Time: 0.3133s
+Nodes: 1,659
+Cutoffs: 84
+NPS: 5,296
+
+PVS
+Move: d3
+Score: 100
+Time: 0.6318s
+Nodes: 1,553
+Cutoffs: 148
+NPS: 2,458
+Null windows: 1,320
+Re-searches: 42
+
+Comparison
+Node reduction: 6.39%
+Speedup: 0.50x
+Score equivalence: PASS
+
+White pawn advantage
+---------------------------------------------------------------------------
+
+Negamax
+Move: e5
+Score: 110
+Time: 0.0051s
+Nodes: 41
+Cutoffs: 4
+NPS: 8,014
+
+PVS
+Move: e5
+Score: 110
+Time: 0.0084s
+Nodes: 46
+Cutoffs: 4
+NPS: 5,480
+Null windows: 32
+Re-searches: 1
+
+Comparison
+Node reduction: -12.20%
+Speedup: 0.61x
+Score equivalence: PASS
+
+Black pawn advantage
+---------------------------------------------------------------------------
+
+Negamax
+Move: Kg7
+Score: 100
+Time: 0.0108s
+Nodes: 63
+Cutoffs: 4
+NPS: 5,811
+
+PVS
+Move: Kg7
+Score: 100
+Time: 0.0188s
+Nodes: 101
+Cutoffs: 8
+NPS: 5,363
+Null windows: 72
+Re-searches: 8
+
+Comparison
+Node reduction: -60.32%
+Speedup: 0.58x
+Score equivalence: PASS
+
+White queen advantage
+---------------------------------------------------------------------------
+
+Negamax
+Move: Qb7
+Score: 985
+Time: 0.1277s
+Nodes: 1,063
+Cutoffs: 28
+NPS: 8,325
+
+PVS
+Move: Qb7
+Score: 985
+Time: 0.1202s
+Nodes: 924
+Cutoffs: 38
+NPS: 7,685
+Null windows: 851
+Re-searches: 2
+
+Comparison
+Node reduction: 13.08%
+Speedup: 1.06x
+Score equivalence: PASS
+
+Black queen advantage
+---------------------------------------------------------------------------
+
+Negamax
+Move: Kg7
+Score: 985
+Time: 0.0951s
+Nodes: 817
+Cutoffs: 28
+NPS: 8,591
+
+PVS
+Move: Kg7
+Score: 985
+Time: 0.1022s
+Nodes: 853
+Cutoffs: 32
+NPS: 8,344
+Null windows: 783
+Re-searches: 5
+
+Comparison
+Node reduction: -4.41%
+Speedup: 0.93x
+Score equivalence: PASS
+
+Kiwipete
+---------------------------------------------------------------------------
+
+Negamax
+Move: Bxa6
+Score: 610
+Time: 0.9407s
+Nodes: 2,438
+Cutoffs: 82
+NPS: 2,592
+
+PVS
+Move: Bxa6
+Score: 610
+Time: 0.7385s
+Nodes: 2,391
+Cutoffs: 83
+NPS: 3,238
+Null windows: 2,257
+Re-searches: 0
+
+Comparison
+Node reduction: 1.93%
+Speedup: 1.27x
+Score equivalence: PASS
+
+White mate in one
+---------------------------------------------------------------------------
+
+Negamax
+Move: Qg7
+Score: 99999
+Time: 0.0997s
+Nodes: 400
+Cutoffs: 15
+NPS: 4,012
+
+PVS
+Move: Qg7
+Score: 99999
+Time: 0.0580s
+Nodes: 401
+Cutoffs: 15
+NPS: 6,918
+Null windows: 370
+Re-searches: 1
+
+Comparison
+Node reduction: -0.25%
+Speedup: 1.72x
+Score equivalence: PASS
+
+Black mate in one
+---------------------------------------------------------------------------
+
+Negamax
+Move: Qg2
+Score: 99999
+Time: 0.0541s
+Nodes: 400
+Cutoffs: 14
+NPS: 7,391
+
+PVS
+Move: Qg2
+Score: 99999
+Time: 0.0557s
+Nodes: 406
+Cutoffs: 15
+NPS: 7,288
+Null windows: 370
+Re-searches: 4
+
+Comparison
+Node reduction: -1.50%
+Speedup: 0.97x
+Score equivalence: PASS
+
+White material capture
+---------------------------------------------------------------------------
+
+Negamax
+Move: Rxd5
+Score: 580
+Time: 0.0256s
+Nodes: 149
+Cutoffs: 12
+NPS: 5,818
+
+PVS
+Move: Rxd5
+Score: 580
+Time: 0.0253s
+Nodes: 170
+Cutoffs: 12
+NPS: 6,721
+Null windows: 137
+Re-searches: 4
+
+Comparison
+Node reduction: -14.09%
+Speedup: 1.01x
+Score equivalence: PASS
+
+Black material capture
+---------------------------------------------------------------------------
+
+Negamax
+Move: Rxd4
+Score: 580
+Time: 0.0106s
+Nodes: 92
+Cutoffs: 13
+NPS: 8,648
+
+PVS
+Move: Rxd4
+Score: 580
+Time: 0.0132s
+Nodes: 94
+Cutoffs: 13
+NPS: 7,123
+Null windows: 64
+Re-searches: 2
+
+Comparison
+Node reduction: -2.17%
+Speedup: 0.81x
+Score equivalence: PASS
+
+===========================================================================
+OVERALL RESULTS
+===========================================================================
+Negamax nodes: 7,122
+PVS nodes: 6,939
+Overall node reduction: 2.57%
+Negamax total median time: 1.6828s
+PVS total median time: 1.7722s
+Overall speedup: 0.95x

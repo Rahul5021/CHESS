@@ -258,3 +258,11 @@ MSc student with interests in artificial intelligence, data science, algorithms 
 - [Professional Portfolio](https://rahulagrawal.com.np)
 - [GitHub](https://github.com/Rahul5021)
 - [Live Chess Application](https://chess.rahulagrawal.com.np)
+
+## Acknowledgements
+
+The original desktop implementation drew inspiration and guidance from a [Python chess-engine tutorial series](https://www.youtube.com/watch?v=EnYui0e73Rs&list=PLBwF487qi8MGU81nDGaeNE1EnNEPYWKY_).
+
+The project has since been extended with improved chess-rule handling, search optimisation, automated testing, experimental benchmarking and browser-based deployment.
+
+The chess piece graphics were obtained from the [image resources associated with the original tutorial](https://drive.google.com/drive/folders/1qH7IQj5lj7o3MQIb5TAZhsDr_5f9p8aq).
